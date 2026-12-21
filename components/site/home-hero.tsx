@@ -25,7 +25,7 @@ export function HomeHero() {
     <section className="relative overflow-hidden py-0">
       <div
         ref={sectionRef}
-        className="eryze-angle-frame eryze-scene-shell eryze-scene-strong relative rounded-none border-x-0 px-5 pb-12 pt-2 sm:px-6 sm:pb-14 sm:pt-3 lg:px-8 lg:pb-16 lg:pt-4"
+        className="eryze-angle-frame eryze-scene-shell eryze-scene-strong relative rounded-none  px-5 pb-12 pt-2 sm:px-6 sm:pb-14 sm:pt-3 lg:px-8 lg:pb-16 lg:pt-4"
       >
           <motion.span
             animate={shouldReduceMotion ? undefined : { opacity: [0.24, 0.64, 0.24], scale: [1, 1.08, 1] }}
@@ -60,16 +60,9 @@ export function HomeHero() {
           />
 
           <div className="relative z-10 mx-auto max-w-6xl">
-            <span aria-hidden className="absolute left-0 top-[3.85rem] hidden h-px w-full bg-border/30 sm:block" />
+
             <motion.div className="mx-auto max-w-[64rem] pt-4 text-center will-change-transform sm:pt-5" style={{ y: copyY }}>
-              <motion.p
-                className="eryze-kicker"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              >
-                Eryze Studio
-              </motion.p>
+
               <motion.div
                 className="mx-auto mt-5 flex max-w-[60rem] flex-col items-center gap-4"
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 30 }}

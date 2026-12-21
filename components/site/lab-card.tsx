@@ -9,7 +9,7 @@ type LabCardProps = {
 
 export function LabCard({ basePath = "/portfolio/labs", lab }: LabCardProps) {
   return (
-    <article className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),transparent_28%),rgba(8,15,28,0.88)] px-5 py-6 sm:px-6 sm:py-7">
+    <article className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-card/82 px-5 py-6 sm:px-6 sm:py-7">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]">
         <div>
           <p className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-brand-support">{lab.category}</p>
@@ -19,7 +19,7 @@ export function LabCard({ basePath = "/portfolio/labs", lab }: LabCardProps) {
           <p className="mt-4 text-base leading-7 text-foreground/88">{lab.tagline}</p>
         </div>
 
-        <div className="border-t border-border/55 pt-6 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
+        <div className=" border-border/55 pt-6   xl:pl-8 xl:pt-0">
           <p className="text-sm leading-7 text-muted-foreground">{lab.summary}</p>
           <div className="mt-6">
             <TagBadge tag={lab.category} />

@@ -3,6 +3,7 @@ export type ProjectStatus =
   | "Near Launch"
   | "In Progress"
   | "Ongoing Client Work"
+  | "Launched"
   | "Completed";
 
 export type ProjectBuiltBlock = {

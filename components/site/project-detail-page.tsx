@@ -1,3 +1,4 @@
+import { PautaliaResults } from "@/components/site/pautalia-results";
 import { BuiltBlock } from "@/components/site/built-block";
 import { CaseStudySection } from "@/components/site/case-study-section";
 import { ContentGrid } from "@/components/site/content-grid";
@@ -47,7 +48,7 @@ export function ProjectDetailPage({
               <TagBadge key={`${project.slug}-${tag}`} tag={tag} />
             ))}
           </div>
-          <div className="border-t border-border/55 pt-5">
+          <div className=" border-border/55 pt-5">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-brand-support">Role</p>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">{project.overview.role}</p>
           </div>
@@ -72,7 +73,7 @@ export function ProjectDetailPage({
         eyebrow="Overview"
         title="Project overview"
       >
-        <div className="divide-y divide-border/45 overflow-hidden rounded-[1.7rem] border border-border/65 bg-[rgba(8,15,28,0.78)]">
+        <div className=" divide-border/45 overflow-hidden rounded-[1.7rem] border border-border/65 bg-card/78">
           {[
             { label: "Who", value: project.overview.who },
             { label: "What", value: project.overview.what },
@@ -116,7 +117,7 @@ export function ProjectDetailPage({
         title="Technical system"
       >
         <div className="grid gap-6 xl:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
-          <article className="overflow-hidden rounded-[1.55rem] border border-border/65 bg-[rgba(8,15,28,0.74)] px-5 py-6 sm:px-6 sm:py-7">
+          <article className="overflow-hidden rounded-[1.55rem] border border-border/65 bg-card/78 px-5 py-6 sm:px-6 sm:py-7">
             <h3 className="font-serif text-[clamp(1.4rem,2vw,2rem)] leading-[1] tracking-[-0.04em] text-foreground">Stack</h3>
             <div className="mt-5 flex flex-wrap gap-2">
               {project.tech.stack.map((item) => (
@@ -127,6 +128,8 @@ export function ProjectDetailPage({
           <CaseStudySection items={project.tech.notes} title="Implementation notes" />
         </div>
       </SectionWrapper>
+
+      {project.slug === "pautalia" ? <SectionWrapper title="Pautalia results"><PautaliaResults /></SectionWrapper> : null}
 
       <SectionWrapper eyebrow="Outcome" title="Current outcome">
         <CaseStudySection items={project.outcome} title="Outcome" tone="highlight" />

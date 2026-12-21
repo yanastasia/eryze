@@ -42,7 +42,7 @@ export type ProofPoint = {
 export const siteConfig = {
   name: "Eryze Studio",
   baseUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://eryze.com",
-  email: "anastasia@eryze.com",
+  email: "hello@eryze.com",
   linkedinUrl: "https://www.linkedin.com/in/anastasia-yakimovska/",
   defaultTitle: "Eryze Studio",
   defaultDescription:
@@ -50,8 +50,9 @@ export const siteConfig = {
   navItems: [
     { href: "/", label: "Home" },
     { href: "/studio", label: "Studio" },
-    { href: "/services", label: "Services" },
     { href: "/labs", label: "Labs" },
+    { href: "/services", label: "Services" },
+    { href: "/about", label: "About" },
     { href: "/portfolio", label: "Portfolio" },
     { href: "/contact", label: "Contact" },
   ],
@@ -270,11 +271,4 @@ export const founderCredentials: Credential[] = [
     description:
       "Public websites, structured platforms, and operational tools delivered across different contexts and audiences.",
   },
-];
-
-export const contactGuidance = [
-  "A short note on what you are building or improving.",
-  "The main users, audience, or internal team involved.",
-  "What feels blocked right now: positioning, structure, workflow, launch, or implementation.",
-  "Any key timing constraints or launch windows.",
 ];

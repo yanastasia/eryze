@@ -6,10 +6,15 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-10-15",
     compatibilityFlags: ["nodejs_compat"],
+    domains: ["eryze.com"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      runWorkerFirst: [
+        "/*",
+        "!/_next/static/*",
+        "!/*/_next/static/*",
+      ],
     },
     env: {
       ASSETS: bindings.assets(),

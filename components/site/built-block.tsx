@@ -6,7 +6,7 @@ type BuiltBlockProps = {
 
 export function BuiltBlock({ block }: BuiltBlockProps) {
   return (
-    <article className="overflow-hidden rounded-[1.55rem] border border-border/65 bg-[rgba(8,15,28,0.74)] px-5 py-6 sm:px-6 sm:py-7">
+    <article className="overflow-hidden rounded-[1.55rem] border border-border/65 bg-card/78 px-5 py-6 sm:px-6 sm:py-7">
       <h3 className="text-balance font-serif text-[clamp(1.4rem,2vw,2rem)] leading-[1] tracking-[-0.04em] text-foreground">
         {block.title}
       </h3>

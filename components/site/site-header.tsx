@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSwitch } from "@/components/site/icp/language-switch";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePathname } from "next/navigation";
@@ -12,14 +13,16 @@ import { Container } from "@/components/site/container";
 import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") {
-    return pathname === "/";
+  if (href === "/" || href === "/bg") {
+    return pathname === href;
   }
 
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function SiteHeader() {
+export function SiteHeader({ locale = "en" }: { locale?: "en" | "bg" }) {
+  const bg = locale === "bg";
+  const navItems = bg ? [{ href: "/bg", label: "Начало" }, { href: "/bg/property-developers", label: "Инвеститори" }, { href: "/bg/real-estate", label: "Агенции" }, { href: "/bg/automation", label: "Автоматизация" }, { href: "/bg/contact", label: "Контакт" }] : siteConfig.navItems;
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [isScrolled, setIsScrolled] = useState(false);
@@ -80,12 +83,12 @@ export function SiteHeader() {
             isHome && !isScrolled
               ? "border-transparent bg-transparent text-[#0b0a15]"
               : isScrolled
-              ? "border-border bg-[rgba(11,10,21,0.86)] shadow-[0_18px_42px_rgba(0,0,0,0.24)] backdrop-blur-xl"
-              : "border-border/70 bg-[rgba(11,10,21,0.62)] backdrop-blur-lg",
+              ? "border-border bg-background/88 shadow-[0_18px_42px_rgba(35,16,58,0.16)] backdrop-blur-xl"
+              : "border-border/70 bg-background/78 backdrop-blur-lg",
           )}
         >
           <Link
-            href="/"
+            href={bg ? "/bg" : "/"}
             className={cn(
               "inline-flex items-center justify-center px-2 py-1.5",
               pathname === "/" ? "opacity-100" : "opacity-90 hover:opacity-100",
@@ -100,24 +103,25 @@ export function SiteHeader() {
               aria-label="Primary"
               className="hidden items-center gap-1 xl:flex"
             >
-              {siteConfig.navItems.filter((item) => item.href !== "/").map((item) => renderDesktopNavLink(item.href, item.label))}
+              {navItems.filter((item) => item.href !== "/").map((item) => renderDesktopNavLink(item.href, item.label))}
             </nav>
             <div className={cn("xl:ml-1", isHome && !isScrolled ? "hidden sm:block" : "")}>
               <ThemeToggle />
+              <LanguageSwitch locale={locale} />
             </div>
             <button
               aria-expanded={isMenuOpen}
-              aria-label="Toggle navigation"
+              aria-label={bg ? "Отворете навигацията" : "Toggle navigation"}
               className={cn(
                 "inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border px-3 text-[0.7rem] font-medium uppercase tracking-[0.14em] xl:hidden",
                 isHome && !isScrolled
                   ? "border-[#0b0a15]/20 bg-[#f3f1fc]/72 text-[#0b0a15] backdrop-blur-md"
-                  : "border-border bg-[rgba(18,16,31,0.88)] text-foreground",
+                  : "border-border bg-background/88 text-foreground",
               )}
               onClick={() => setIsMenuOpen((current) => !current)}
               type="button"
             >
-              {isMenuOpen ? "Close" : "Menu"}
+              {isMenuOpen ? (bg ? "Затвори" : "Close") : (bg ? "Меню" : "Menu")}
             </button>
           </div>
         </div>
@@ -133,9 +137,9 @@ export function SiteHeader() {
             >
               <nav
                 aria-label="Mobile primary"
-              className="mt-3 grid gap-2 rounded-[0.9rem] border border-border bg-[rgba(11,10,21,0.94)] p-3 shadow-[0_16px_40px_rgba(0,0,0,0.24)] backdrop-blur-xl"
+              className="mt-3 grid gap-2 rounded-[0.9rem] border border-border bg-background/95 p-3 shadow-[0_16px_40px_rgba(35,16,58,0.18)] backdrop-blur-xl"
               >
-              {siteConfig.navItems.map((item) => {
+              {navItems.map((item) => {
                 const active = isActive(pathname, item.href);
 
                   return (

@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Eryze website
 
-## Getting Started
+The site is a Next.js App Router project deployed to Cloudflare Workers through [Vinext](https://github.com/cloudflare/vinext). Use Node.js 22 or newer and pnpm.
 
-First, run the development server:
+## Local development
+
+Install dependencies and start the Next.js development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). To test with the Cloudflare-compatible Vinext runtime instead:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm dev:vinext
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```bash
+pnpm typecheck
+pnpm build:vinext
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy to Cloudflare
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Authenticate once for local deployments:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm exec cf auth login
+```
 
-## Deploy on Vercel
+Set the Cloudflare account ID, then deploy the `eryze` Worker:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+export CLOUDFLARE_ACCOUNT_ID="your-account-id"
+pnpm deploy:vinext
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For CI, provide `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as secrets. The API token should use Cloudflare's **Edit Cloudflare Workers** template.
+
+The Worker configuration declares `eryze.com` as its custom domain. For the initial migration, activate the zone by changing the registrar nameservers to the pair Cloudflare assigns. Cloudflare then manages the DNS record and certificate automatically. Confirm `https://eryze.com` serves the Worker before disabling the former Render service.
+
+## Next.js references
+
+- [Next.js documentation](https://nextjs.org/docs)
+- [Learn Next.js](https://nextjs.org/learn)

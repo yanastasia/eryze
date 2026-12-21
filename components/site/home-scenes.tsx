@@ -1,3 +1,4 @@
+import { ArrowIcon } from "@/components/site/arrow-icon";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -22,7 +23,6 @@ export function SceneHeader({
   align = "start",
   className,
   description,
-  eyebrow,
   title,
 }: SceneHeaderProps) {
   return (
@@ -33,15 +33,10 @@ export function SceneHeader({
         className,
       )}
     >
-      {eyebrow ? (
-        <div className={cn("flex items-center gap-4", align === "center" ? "justify-center" : "")}>
-          <p className="eryze-kicker">{eyebrow}</p>
-        </div>
-      ) : null}
+
       <h2
         className={cn(
           "text-balance font-serif text-4xl leading-[0.94] tracking-[-0.04em] text-foreground sm:text-5xl lg:text-6xl",
-          eyebrow ? "mt-4" : "",
         )}
       >
         {title}
@@ -120,14 +115,14 @@ export function FeaturedProjectSequence({ projects }: { projects: Project[] }) {
                   href="/studio"
                 >
                   Studio projects
-                  <span className="ml-2 text-base">→</span>
+                  <span className="ml-2 text-base"><ArrowIcon direction="right" /></span>
                 </Link>
                 <Link
                   className="inline-flex items-center text-muted-foreground transition-colors hover:text-brand-accent"
                   href="/labs"
                 >
                   Product labs
-                  <span className="ml-2 text-base">→</span>
+                  <span className="ml-2 text-base"><ArrowIcon direction="right" /></span>
                 </Link>
               </div>
             </div>
@@ -140,7 +135,7 @@ export function FeaturedProjectSequence({ projects }: { projects: Project[] }) {
 
               return (
                 <MotionReveal key={project.slug} delay={index * 0.08} variant="soft">
-                  <article className="border-b border-border/45 bg-background/66 last:border-b-0 odd:bg-background/44 dark:bg-background/26 dark:odd:bg-background/38">
+                  <article className=" border-border/45 bg-background/66  odd:bg-background/44 dark:bg-background/26 dark:odd:bg-background/38">
                     <div className="grid gap-10 px-5 py-12 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(19rem,0.95fr)] lg:gap-16 lg:items-center">
                       <Link
                         className={cn(
@@ -157,10 +152,7 @@ export function FeaturedProjectSequence({ projects }: { projects: Project[] }) {
                           aria-hidden
                           className="absolute left-6 top-6 h-20 w-20 rounded-full bg-brand-accent/12 blur-3xl"
                         />
-                        <span
-                          aria-hidden
-                          className="absolute inset-x-6 top-6 h-px bg-white/12"
-                        />
+
                         <Image
                           alt={`${project.title} project preview`}
                           className="object-cover object-center transition-transform duration-700 ease-out group-hover/media:scale-[1.05]"
@@ -178,7 +170,7 @@ export function FeaturedProjectSequence({ projects }: { projects: Project[] }) {
                             </p>
                           </div>
                           <span className="h-11 w-11 rounded-full border border-white/12 bg-[rgba(5,11,22,0.56)] text-center text-lg leading-[2.65rem] text-white/85 transition-transform duration-300 group-hover/media:-translate-y-0.5 group-hover/media:translate-x-0.5">
-                            ↗
+                            <ArrowIcon />
                           </span>
                         </div>
                       </Link>
@@ -188,7 +180,7 @@ export function FeaturedProjectSequence({ projects }: { projects: Project[] }) {
                           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand-support">
                             {project.status}
                           </p>
-                          <span className="h-px w-14 bg-border/60" />
+
                           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
                             {project.category}
                           </p>
@@ -213,7 +205,7 @@ export function FeaturedProjectSequence({ projects }: { projects: Project[] }) {
                             href={projectPath}
                           >
                             Read case study
-                            <span className="ml-2 text-base">→</span>
+                            <span className="ml-2 text-base"><ArrowIcon direction="right" /></span>
                           </Link>
                           {project.liveUrl ? (
                             <a
@@ -223,7 +215,7 @@ export function FeaturedProjectSequence({ projects }: { projects: Project[] }) {
                               target="_blank"
                             >
                               Visit live site
-                              <span className="ml-2 text-base">↗</span>
+                              <span className="ml-2 text-base"><ArrowIcon /></span>
                             </a>
                           ) : null}
                         </div>
@@ -247,7 +239,7 @@ export function FinalCTAScene() {
         <MotionReveal variant="line">
           <div className="eryze-angle-frame eryze-scene-shell eryze-scene-strong flex flex-col gap-8 rounded-[2rem] px-5 py-12 sm:px-8 sm:py-16 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <p className="eryze-kicker">Start here</p>
+
               <h2 className="text-balance font-serif text-4xl leading-[0.96] tracking-[-0.04em] text-foreground sm:text-5xl lg:text-6xl">
                 Need a digital system that feels clear from strategy through delivery?
               </h2>

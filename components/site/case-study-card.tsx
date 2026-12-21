@@ -9,8 +9,8 @@ type CaseStudyCardProps = {
 
 export function CaseStudyCard({ basePath = "/portfolio/case-studies", study }: CaseStudyCardProps) {
   return (
-    <article className="overflow-hidden rounded-[1.55rem] border border-border/75 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),transparent_24%),rgba(8,15,28,0.92)]">
-      <div className="border-b border-border/40 px-5 py-4 sm:px-6">
+    <article className="overflow-hidden rounded-[1.55rem] border border-border/75 bg-card/82">
+      <div className=" border-border/40 px-5 py-4 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <span className="text-[0.68rem] font-semibold uppercase tracking-[0.3em] text-brand-support">
             Case study
@@ -35,8 +35,8 @@ export function CaseStudyCard({ basePath = "/portfolio/case-studies", study }: C
           </div>
         </div>
 
-        <div className="border-t border-border/55 pt-6 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
-          <div className="divide-y divide-border/35">
+        <div className=" border-border/55 pt-6   xl:pl-8 xl:pt-0">
+          <div className=" divide-border/35">
             <div>
               <p className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-brand-support">Challenge</p>
               <p className="mt-2 text-sm leading-7 text-muted-foreground">{study.quickLook.challenge}</p>

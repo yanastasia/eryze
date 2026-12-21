@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowIcon } from "@/components/site/arrow-icon";
 import {
   motion,
   useReducedMotion,
@@ -83,17 +84,6 @@ function createSignalTransition(duration: number, delay = 0): Transition {
   };
 }
 
-function getArrowGlyph(arrow: HoverSignalLinkProps["arrow"]) {
-  if (arrow === "up-right") {
-    return "↗";
-  }
-
-  if (arrow === "right") {
-    return "→";
-  }
-
-  return null;
-}
 
 // A broad, low-noise signal field for section backgrounds.
 export function SignalLineBackground({
@@ -218,134 +208,10 @@ export function SignalLineBackground({
 }
 
 // A refined horizon line with a soft sunrise-style glow.
-export function HorizonGlowDivider({
-  className,
-  height = 96,
-  intensity = 0.52,
-  opacity = 0.62,
-  speed = 22,
-}: MotionTuningProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const gradientId = useId();
-  const glowId = useId();
-  const resolvedIntensity = clamp(intensity, 0, 1);
-  const resolvedOpacity = clamp(opacity, 0, 1);
-  const resolvedSpeed = Math.max(speed, 8);
-  const horizonY = 68 - resolvedIntensity * 6;
-
-  return (
-    <div
-      aria-hidden
-      className={cn("pointer-events-none relative overflow-hidden", className)}
-      style={createStyleHeight(height, "96px")}
-    >
-      <motion.div
-        animate={
-          shouldReduceMotion
-            ? undefined
-            : {
-                opacity: [resolvedOpacity * 0.18, resolvedOpacity * 0.34, resolvedOpacity * 0.18],
-                scaleX: [0.92, 1.03, 0.92],
-                y: [0, -3 - resolvedIntensity * 5, 0],
-              }
-        }
-        className="absolute left-1/2 top-[62%] h-[120%] w-[40%] -translate-x-1/2 rounded-full blur-3xl"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(136,113,255,0.12) 0%, rgba(180,190,255,0.06) 34%, transparent 74%)",
-          opacity: resolvedOpacity * 0.4,
-        }}
-        transition={shouldReduceMotion ? undefined : createSignalTransition(resolvedSpeed)}
-      />
-
-      <motion.div
-        animate={
-          shouldReduceMotion
-            ? undefined
-            : {
-                x: ["-20%", "112%"],
-                opacity: [0, resolvedOpacity * 0.3, 0],
-              }
-        }
-        className="absolute left-0 top-[58%] h-px w-[12rem] -translate-y-1/2 blur-md"
-        style={{
-          background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.58), transparent)",
-        }}
-        transition={
-          shouldReduceMotion
-            ? undefined
-            : {
-                duration: resolvedSpeed * 0.9,
-                ease: "easeInOut",
-                repeat: Number.POSITIVE_INFINITY,
-                repeatDelay: resolvedSpeed * 0.55,
-              }
-        }
-      />
-
-      <svg className="absolute inset-0 h-full w-full" fill="none" viewBox="0 0 1440 120">
-        <defs>
-          <linearGradient id={gradientId} x1="0%" x2="100%" y1="0%" y2="0%">
-            <stop offset="0%" stopColor="transparent" />
-            <stop offset="24%" stopColor="rgba(180,190,255,0.1)" />
-            <stop offset="50%" stopColor="rgba(136,113,255,0.46)" />
-            <stop offset="76%" stopColor="rgba(180,190,255,0.1)" />
-            <stop offset="100%" stopColor="transparent" />
-          </linearGradient>
-          <linearGradient id={glowId} x1="0%" x2="100%" y1="0%" y2="0%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0)" />
-            <stop offset="50%" stopColor="rgba(255,255,255,0.34)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-          </linearGradient>
-        </defs>
-
-        <motion.path
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  d: [
-                    `M0 ${horizonY} C 210 ${horizonY + 1} 410 ${horizonY - 1} 720 ${horizonY - 1} C 1032 ${horizonY - 1} 1230 ${horizonY + 1} 1440 ${horizonY}`,
-                    `M0 ${horizonY + 1} C 210 ${horizonY - 1} 410 ${horizonY - 3} 720 ${horizonY - 2} C 1032 ${horizonY - 1} 1230 ${horizonY + 2} 1440 ${horizonY + 1}`,
-                    `M0 ${horizonY} C 210 ${horizonY + 1} 410 ${horizonY - 1} 720 ${horizonY - 1} C 1032 ${horizonY - 1} 1230 ${horizonY + 1} 1440 ${horizonY}`,
-                  ],
-                }
-          }
-          d={`M0 ${horizonY} C 210 ${horizonY + 1} 410 ${horizonY - 1} 720 ${horizonY - 1} C 1032 ${horizonY - 1} 1230 ${horizonY + 1} 1440 ${horizonY}`}
-          opacity={resolvedOpacity * 0.24}
-          stroke={`url(#${glowId})`}
-          strokeLinecap="round"
-          strokeWidth="2.8"
-          transition={shouldReduceMotion ? undefined : createSignalTransition(resolvedSpeed * 1.08)}
-        />
-        <motion.path
-          animate={
-            shouldReduceMotion
-              ? undefined
-              : {
-                  opacity: [resolvedOpacity * 0.74, resolvedOpacity * 0.96, resolvedOpacity * 0.74],
-                }
-          }
-          d={`M0 ${horizonY} C 210 ${horizonY + 1} 410 ${horizonY - 1} 720 ${horizonY - 1} C 1032 ${horizonY - 1} 1230 ${horizonY + 1} 1440 ${horizonY}`}
-          opacity={resolvedOpacity * 0.88}
-          stroke={`url(#${gradientId})`}
-          strokeLinecap="round"
-          strokeWidth="1.15"
-          transition={shouldReduceMotion ? undefined : createSignalTransition(resolvedSpeed * 1.14, 0.2)}
-        />
-      </svg>
-
-      <div
-        className="absolute inset-x-[28%] top-[58%] h-10 -translate-y-1/2 rounded-full"
-        style={{
-          background: "radial-gradient(ellipse at center, rgba(136,113,255,0.12), transparent 72%)",
-          filter: "blur(28px)",
-          opacity: resolvedOpacity * 0.22,
-        }}
-      />
-    </div>
-  );
+export function HorizonGlowDivider() {
+  return null;
 }
+
 
 // The hero keeps the motion language to three slow curves plus a restrained horizon glow.
 export function SoftWaveHero({
@@ -497,15 +363,7 @@ export function SoftWaveHero({
             "linear-gradient(180deg, rgba(6,16,29,0) 0%, rgba(6,16,29,0.14) 42%, rgba(6,16,29,0.78) 100%)",
         }}
       />
-      <div
-        className="pointer-events-none absolute inset-x-[18%] bottom-[10%] h-px"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent, rgba(180,190,255,0.18), rgba(136,113,255,0.38), rgba(180,190,255,0.18), transparent)",
-          boxShadow: `0 0 ${resolvedBlur * 0.18}px rgba(136,113,255,0.18)`,
-          opacity: resolvedOpacity * 0.52,
-        }}
-      />
+
       <motion.div
         animate={
           shouldReduceMotion
@@ -555,7 +413,6 @@ export function HoverSignalLink({
   const resolvedIntensity = clamp(intensity, 0, 1);
   const resolvedOpacity = clamp(opacity, 0.45, 1);
   const resolvedSpeed = Math.max(speed, 0.25);
-  const arrowGlyph = getArrowGlyph(arrow);
 
   return (
     <motion.span
@@ -577,7 +434,7 @@ export function HoverSignalLink({
       >
         <span className="relative z-10 uppercase">{children}</span>
 
-        {arrowGlyph ? (
+        {arrow !== "none" ? (
           <motion.span
             animate={
               shouldReduceMotion
@@ -590,10 +447,11 @@ export function HoverSignalLink({
                     }
                   : { x: 0, y: 0, opacity: Math.min(resolvedOpacity, 0.82) }
             }
-            className="relative z-10 text-[0.95rem] text-brand-support"
+            aria-hidden="true"
+            className="relative z-10 inline-flex shrink-0 items-center text-brand-support"
             transition={{ duration: resolvedSpeed, ease: [0.22, 1, 0.36, 1] }}
           >
-            {arrowGlyph}
+            <ArrowIcon direction={arrow === "up-right" ? "up-right" : "right"} />
           </motion.span>
         ) : null}
       </Link>

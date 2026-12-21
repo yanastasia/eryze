@@ -16,8 +16,8 @@ export function CaseStudySection({
       className={cn(
         "overflow-hidden rounded-[1.5rem] border px-5 py-6 sm:px-6 sm:py-7",
         tone === "highlight"
-          ? "border-border/60 bg-[linear-gradient(180deg,rgba(136,113,255,0.12),rgba(8,15,28,0.92)_38%)] text-foreground"
-          : "border-border/65 bg-[rgba(8,15,28,0.74)] text-foreground",
+          ? "border-brand-accent/25 bg-[linear-gradient(180deg,rgba(136,113,255,0.12),var(--card)_46%)] text-foreground"
+          : "border-border/65 bg-card/78 text-foreground",
       )}
     >
       <h3 className="text-balance font-serif text-[clamp(1.4rem,2vw,2rem)] leading-[1] tracking-[-0.04em]">{title}</h3>

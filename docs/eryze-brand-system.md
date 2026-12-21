@@ -100,3 +100,11 @@ Do not lead with:
 - Shared messaging content lives in [content/site.ts](/Users/anastasia/Projects/Github/eryze_web/content/site.ts).
 
 Any future page, campaign, or case study should extend this system rather than inventing a parallel aesthetic.
+
+## Headings and section labels — owner rule
+
+Do not add decorative eyebrow/kicker labels above headings. No purple rule plus widely spaced all-caps label. Remove generic labels such as “Познати ситуации”, “Next move”, “Core lens”, “Through-line” rather than renaming them. Headings must identify an actual deliverable, task, project or buyer question. Bulgarian copy must use natural business language and concrete actions, not translated agency abstractions or slogan fragments. See `docs/COPY_AUDIT_BG.md`.
+
+## Dividers and arrows — owner rule
+
+No decorative section or content dividers (horizontal rules, separator borders, gradient hairlines). Use spacing to separate content. Preserve complete borders for form controls and cards. All UI arrows use the shared `ArrowIcon` SVG component; never render Unicode arrow glyphs. Do not underline an icon.

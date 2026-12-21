@@ -31,15 +31,15 @@ export function PortfolioHomeSections({
         title="Experience behind the work"
         tone="soft"
       >
-        <div className="divide-y divide-border/45">
+        <div className=" divide-border/45">
           <article className="grid gap-6 py-6 first:pt-0 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-10">
             <div>
-              <p className="eryze-kicker">Through-line</p>
+
               <h3 className="mt-4 text-balance font-serif text-[clamp(1.9rem,2.9vw,3.2rem)] leading-[0.98] tracking-[-0.04em] text-foreground">
                 Technical grounding, founder perspective, and structured PM work in one body of experience.
               </h3>
             </div>
-            <div className="border-t border-border/45 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className=" border-border/45 pt-5   lg:pl-8 lg:pt-0">
               <p className="text-base leading-8 text-muted-foreground">
                 The through-line is structure: understanding the technical reality, shaping the right scope,
                 and keeping delivery grounded in what can actually be built, explained, and run well.
@@ -63,7 +63,7 @@ export function PortfolioHomeSections({
               <div>
                 <p className="text-sm text-muted-foreground">{item.period}</p>
               </div>
-              <div className="border-t border-border/45 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <div className=" border-border/45 pt-5   lg:pl-8 lg:pt-0">
                 <ul className="space-y-3">
                   {item.description.map((point) => (
                     <li key={`${item.organization}-${point}`} className="text-sm leading-7 text-muted-foreground">
@@ -91,7 +91,7 @@ export function PortfolioHomeSections({
               <div>
                 <p className="text-sm text-muted-foreground">{item.period}</p>
               </div>
-              <div className="border-t border-border/45 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <div className=" border-border/45 pt-5   lg:pl-8 lg:pt-0">
                 <ul className="space-y-3">
                   {item.description.map((point) => (
                     <li key={`${item.program}-${point}`} className="text-sm leading-7 text-muted-foreground">
@@ -139,9 +139,9 @@ export function PortfolioHomeSections({
             </div>
           </div>
 
-          <article className="overflow-hidden rounded-[1.8rem] border border-border/70 bg-[rgba(8,15,28,0.82)] px-5 py-6 sm:px-6 sm:py-7">
-            <p className="eryze-kicker">Selected methods</p>
-            <div className="mt-5 divide-y divide-border/45">
+          <article className="overflow-hidden rounded-[1.8rem] border border-border/70 bg-card/82 px-5 py-6 sm:px-6 sm:py-7">
+
+            <div className="mt-5  divide-border/45">
               {featuredMethods.map((method) => (
                 <div key={method.title} className="py-5 first:pt-0 last:pb-0">
                   <h3 className="text-balance font-serif text-[clamp(1.35rem,1.8vw,2rem)] leading-[1] tracking-[-0.04em] text-foreground">

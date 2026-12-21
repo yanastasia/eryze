@@ -1,0 +1,14 @@
+import { Container } from "@/components/site/container";
+import { siteConfig } from "@/content/site";
+import type { Locale } from "@/content/icp/registry";
+import "./icp.css";
+export function InquiryPrivacyPage({ locale }: { locale: Locale }) {
+  const bg = locale === "bg";
+  return <Container className="icp-page icp-privacy"><h1>{bg ? "Данни за запитвания и измерване" : "Inquiry data & measurement"}</h1>
+    <p>{bg ? "Това е техническо описание за предварителен преглед. Окончателните данни за администратора, правното основание, получателите и сроковете за съхранение трябва да бъдат одобрени преди активиране на онлайн прием на запитвания." : "This is an operational preview notice. Final controller details, lawful basis, recipients and retention periods must be approved before activating online inquiry intake."}</p>
+    <h2>{bg ? "Вашето запитване" : "Your inquiry"}</h2><p>{bg ? "Формата събира фирма, име, имейл и съобщение. Уебсайтът е по избор. При заявка за обратно обаждане се изисква телефон; удобно време може да се посочи по желание. Използваме данните за отговор и обсъждане на проекта. Не включвайте чувствителна информация." : "The form collects company, name, email and a message. Website is optional. A callback request requires a phone number; preferred time is optional. These details are used to respond and discuss your project. Please do not include sensitive information."}</p>
+    <p>{bg ? "В този преглед няма настроено онлайн съхранение. При липса на проверена връзка формата съобщава, че получаването не е потвърдено. Подготовката на имейл отваря Вашето приложение; изпращането се извършва от Вас." : "Online storage is not configured for this preview. Without a verified intake connection, the form reports that receipt is not confirmed. Preparing an email opens your email app; you send the message yourself."}</p>
+    <h2>{bg ? "Измерване по избор" : "Optional measurement"}</h2><p>{bg ? "Не се зареждат рекламни или аналитични инструменти на трети страни. Изборът Ви за измерване се запазва в браузъра. Само при разрешение се запазват ограничени UTM означения за текущата сесия и се генерират събития без данните от формата. Не се събират рекламни идентификатори. Можете да промените избора си от „Настройки за измерване“." : "No third-party advertising or analytics tools are loaded. Your measurement preference is saved in your browser. Only when allowed are bounded UTM campaign labels retained for the session and events generated without form details. Advertising click identifiers are not collected. Change your choice through Measurement preferences."}</p>
+    <h2>{bg ? "Въпроси за данните" : "Data questions"}</h2><p>{bg ? "За въпроси относно достъп, корекция или изтриване на данните от запитване пишете на" : "For questions about access, correction or deletion of inquiry data, contact"} <a className="icp-text-link" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>.</p>
+  </Container>;
+}

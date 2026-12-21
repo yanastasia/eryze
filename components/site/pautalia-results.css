@@ -1,0 +1,8 @@
+.pautalia-results { margin-block: 1.75rem; }
+.pautalia-results-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; padding-block: 1.5rem; }
+.pautalia-results-metrics > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .5rem; }
+.pautalia-results-metrics dt { font-size: .8rem; line-height: 1.6; color: var(--muted-foreground); }
+.pautalia-results-metrics dd { font-size: clamp(1.8rem, 3vw, 2.7rem); line-height: 1.1; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) { .pautalia-results-metrics { gap: .8rem; } .pautalia-results-metrics dd { font-size: 1.65rem; } .pautalia-results-metrics dt { font-size: .75rem; } }
+
+@media (max-width: 420px) { .pautalia-results-metrics { grid-template-columns: 1fr; } .pautalia-results-metrics > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1rem; } .pautalia-results-metrics dd { font-size: 1.9rem; } }

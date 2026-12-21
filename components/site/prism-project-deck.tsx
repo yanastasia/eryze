@@ -1,4 +1,5 @@
 "use client";
+import { ArrowIcon } from "@/components/site/arrow-icon";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -41,8 +42,8 @@ export function PrismProjectDeck({ projects }: PrismProjectDeckProps) {
           <div>
             <h3 className="font-display text-[clamp(3rem,4.6vw,5rem)] font-normal leading-[0.92] tracking-[-0.025em]">{activeProject.title}</h3>
             <p className="mt-5 max-w-sm font-serif text-xl leading-7 text-[#59515f]">{activeProject.tagline}</p>
-            <Link className="mt-8 inline-flex items-center gap-4 border-b border-[#0b0a15]/25 pb-3 text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:text-[#7b2ff7]" href={getProjectPath(activeProject.slug)}>
-              View project <span aria-hidden>↗</span>
+            <Link className="mt-8 inline-flex items-center gap-4  border-[#0b0a15]/25 pb-3 text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:text-[#7b2ff7]" href={getProjectPath(activeProject.slug)}>
+              View project <span aria-hidden><ArrowIcon /></span>
             </Link>
           </div>
         </div>
@@ -61,8 +62,8 @@ export function PrismProjectDeck({ projects }: PrismProjectDeckProps) {
           ))}
         </div>
         <div className="flex gap-2 text-[#0b0a15]">
-          <button aria-label="Previous project" className="grid size-11 place-items-center rounded-full border border-[#0b0a15]/20 transition-colors hover:bg-[#0b0a15] hover:text-white" onClick={() => move(-1)} type="button">←</button>
-          <button aria-label="Next project" className="grid size-11 place-items-center rounded-full border border-[#0b0a15]/20 transition-colors hover:bg-[#0b0a15] hover:text-white" onClick={() => move(1)} type="button">→</button>
+          <button aria-label="Previous project" className="grid size-11 place-items-center rounded-full border border-[#0b0a15]/20 transition-colors hover:bg-[#0b0a15] hover:text-white" onClick={() => move(-1)} type="button"><ArrowIcon direction="left" /></button>
+          <button aria-label="Next project" className="grid size-11 place-items-center rounded-full border border-[#0b0a15]/20 transition-colors hover:bg-[#0b0a15] hover:text-white" onClick={() => move(1)} type="button"><ArrowIcon direction="right" /></button>
         </div>
       </div>
     </div>

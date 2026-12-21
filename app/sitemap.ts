@@ -1,3 +1,4 @@
+import { publishedPaths } from "@/content/icp/registry";
 import type { MetadataRoute } from "next";
 
 import { siteConfig } from "@/content/site";
@@ -9,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "/",
     "/studio",
+    "/services",
     "/labs",
     "/portfolio",
     "/portfolio/case-studies",
@@ -29,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const priorityMap = new Map<string, number>([
     ["/", 1],
     ["/studio", 0.94],
+    ["/services", 0.94],
     ["/labs", 0.9],
     ["/portfolio", 0.88],
     ["/portfolio/case-studies", 0.84],
@@ -42,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...routes,
+    "/bg", "/bg/contact", ...publishedPaths(),
     ...studioRoutes,
     ...labRoutes,
     ...portfolioCaseStudyRoutes,

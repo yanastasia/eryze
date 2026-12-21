@@ -26,11 +26,11 @@ export function CTABlock({
   return (
     <section className="py-12 sm:py-16 lg:py-20">
       <Container>
-        <div className="relative isolate overflow-hidden rounded-[1.1rem] border border-border bg-[rgba(8,7,15,0.76)] px-6 py-12 shadow-[0_20px_60px_-24px_rgba(0,0,0,0.72)] sm:px-10 lg:px-14 lg:py-16">
+        <div className="relative isolate overflow-hidden rounded-[1.1rem] border border-border bg-card px-6 py-12 shadow-[0_20px_60px_-30px_rgba(35,16,58,0.4)] backdrop-blur-xl sm:px-10 lg:px-14 lg:py-16">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_90%_at_100%_100%,rgba(232,106,142,0.28),transparent_68%),radial-gradient(70%_110%_at_24%_120%,rgba(123,47,247,0.48),transparent_70%)]" />
           <div className="grid gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] xl:items-end">
             <div className="max-w-3xl">
-              <p className="eryze-kicker">Next move</p>
+
               <h2 className="mt-6 text-balance font-display text-[clamp(3rem,5vw,5.8rem)] font-normal leading-[0.94] tracking-[-0.025em] text-foreground">
                 {title}
               </h2>
