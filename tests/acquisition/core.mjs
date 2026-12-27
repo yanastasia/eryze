@@ -14,13 +14,13 @@ test('HTTP origin, bounded body, missing config, durable callback and failure',a
 test('business website inquiries accept a bare website and retain campaign context with consent', () => {
   const inquiry = {
     ...valid(), icpId: 'business-websites', pagePath: '/bg/business-websites',
-    offer: 'inquiry', website: 'firma.bg', consent: 'measurement',
+    offer: 'assessment', website: 'firma.bg', consent: 'measurement',
     attribution: { utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'website-first-bg' },
   };
   const result = validateInquiry(inquiry);
   assert.ok(result.ok);
   assert.equal(result.value.website, 'https://firma.bg');
-  assert.equal(result.value.offer, 'inquiry');
+  assert.equal(result.value.offer, 'assessment');
   assert.equal(result.value.attribution.utm_campaign, 'website-first-bg');
   assert.ok(!validateInquiry({ ...inquiry, website: 'https://name:password@firma.bg' }).ok);
   assert.ok(!validateInquiry({ ...inquiry, website: 'https:broken.bg' }).ok);
