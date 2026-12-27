@@ -15,10 +15,11 @@ export class HttpLeadSink implements LeadSink {
     if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.hash || parsed.search || !token || /[\r\n]/.test(token)) throw new IntakeError(503, "unconfigured");
   }
   async accept(envelope: LeadEnvelope): Promise<Acceptance> {
-    const response = await this.request(this.url, { method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+    const response = await this.request(this.url, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.token}`, "Idempotency-Key": envelope.dedupeKey }, body: JSON.stringify(envelope), cache: "no-store" });
     if (response.status === 429) throw new IntakeError(429, "rate_limited");
     if (response.status === 409) throw new IntakeError(409, "idempotency_conflict");
+    // Manual redirects leave unexpected 3xx responses here without forwarding the request.
     if (!response.ok) throw new IntakeError(503, "unavailable");
     return readAcceptance(await response.json(), envelope.dedupeKey);
   }
@@ -50,8 +51,9 @@ export class AppsScriptLeadSink implements LeadSink {
       const redirected = new URL(initial.headers.get("Location") ?? "", this.url);
       if (redirected.origin !== "https://script.googleusercontent.com" || redirected.pathname !== "/macros/echo" ||
         redirected.username || redirected.password || redirected.hash) throw new IntakeError(503, "unverified_acceptance");
-      response = await this.request(redirected, { method: "GET", redirect: "error", signal, cache: "no-store" });
+      response = await this.request(redirected, { method: "GET", redirect: "manual", signal, cache: "no-store" });
     }
+    // Manual redirects leave unexpected 3xx responses here without forwarding the request.
     if (!response.ok) throw new IntakeError(503, "unavailable");
     const ack: unknown = await response.json();
     if (ack && typeof ack === "object") {

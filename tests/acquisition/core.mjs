@@ -85,3 +85,34 @@ test('Apps Script receipt follows the Google content redirect without forwarding
     new Response(null, { status: 302, headers: { Location: 'https://outside.example.invalid/macros/echo' } }));
   await assert.rejects(() => unexpectedRedirect.accept(envelope), { code: 'unverified_acceptance' });
 });
+
+test('receiver adapters work with Workers manual redirects and reject unexpected hops', async () => {
+  const envelope = await createEnvelope(validateInquiry(valid()).value);
+  const scriptUrl = new URL('https://script.google.com/macros/s/synthetic-id/exec');
+  const contentUrl = 'https://script.googleusercontent.com/macros/echo?user_content_key=synthetic';
+  const receipt = () => Response.json({
+    accepted: true, durable: true, leadId: envelope.leadId, duplicate: false, dedupeKey: envelope.dedupeKey,
+  });
+  const allowedRedirect = () => new Response(null, { status: 302, headers: { Location: contentUrl } });
+  const unexpectedRedirect = () => new Response(null, { status: 307, headers: { Location: 'https://outside.example.invalid' } });
+  const manualOnly = (respond) => async (url, init) => {
+    assert.equal(init.redirect, 'manual');
+    return respond(String(url), init);
+  };
+  const standard = new HttpLeadSink('https://intake.example.invalid', 'synthetic-token', manualOnly(receipt));
+  assert.equal((await standard.accept(envelope)).leadId, envelope.leadId);
+  const rejected = new HttpLeadSink('https://intake.example.invalid', 'synthetic-token', manualOnly(unexpectedRedirect));
+  await assert.rejects(() => rejected.accept(envelope), { code: 'unavailable' });
+
+  const google = new AppsScriptLeadSink(scriptUrl, 'synthetic-token', manualOnly((url, init) => {
+    if (url === scriptUrl.href) return allowedRedirect();
+    assert.equal(url, contentUrl);
+    assert.equal(init.method, 'GET');
+    assert.equal(init.body, undefined);
+    return receipt();
+  }));
+  assert.equal((await google.accept(envelope)).leadId, envelope.leadId);
+  const extraHop = new AppsScriptLeadSink(scriptUrl, 'synthetic-token', manualOnly(url =>
+    url === scriptUrl.href ? allowedRedirect() : unexpectedRedirect()));
+  await assert.rejects(() => extraHop.accept(envelope), { code: 'unavailable' });
+});

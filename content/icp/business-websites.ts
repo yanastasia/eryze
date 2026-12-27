@@ -7,7 +7,7 @@ export const businessWebsites: IcpProfile = {
   copy: {
     bg: {
       label: "Уебсайтове за бизнес",
-      seoTitle: "Изработка на фирмен уебсайт | Eryze Studio",
+      seoTitle: "Изработка на фирмен уебсайт",
       title: "Нов фирмен сайт с ясен път до запитване.",
       description: "Показваме какво предлагате и улесняваме поръчката, запитването или резервацията.",
       cta: "Заявете анализ за сайта",
@@ -29,7 +29,7 @@ export const businessWebsites: IcpProfile = {
     },
     en: {
       label: "Business websites",
-      seoTitle: "New websites for service businesses | Eryze Studio",
+      seoTitle: "New websites for service businesses",
       title: "A new business website with a clear path to inquiry.",
       description: "Show what you offer and make it easy for customers to order, inquire or book.",
       cta: "Request a website assessment",

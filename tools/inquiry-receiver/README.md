@@ -11,6 +11,10 @@ The receiver records the inquiry in a private sheet before returning a receipt. 
 5. Deploy the website release branch through the founder’s normal Cloudflare release process. Check `/bg/business-websites`, `/bg/property-developers`, and `/bg/privacy` on the live domain before submitting any form.
 6. In a fresh browser session, open one final ad URL with UTM fields and allow measurement. Submit a synthetic inquiry using a test address you control. Match the site’s receipt to the sheet and the owner email. Check the four UTM fields and the actual variant path. Check the confirmation arrives at the test address and opens the right calendar page. Tag the record as a test and exclude it from reporting. Leave customer ads paused until these checks pass.
 
+## Update an existing receiver
+
+Paste the updated `Code.gs`, save, and run `setupInquiryReceiver` again. It adds readable contact and source columns to the existing sheet, backfills saved inquiries and preserves their receipt IDs and delivery status. In **Deploy → Manage deployments**, edit the existing web app and select **New version**. Keeping the existing deployment preserves its `/exec` URL.
+
 ## Delivery and retention
 
 - Expect the next scheduled run to attempt the confirmation and owner copy. Provider quotas or trigger delays can add time. A missing or unrecognized booking link holds confirmations pending and still allows owner notifications.

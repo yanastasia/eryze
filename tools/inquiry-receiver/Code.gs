@@ -1,7 +1,10 @@
 // Install in a private spreadsheet owned by the Eryze Google Workspace account.
 const SHEET_NAME = 'Website inquiries';
 const OWNER_EMAIL = 'anastasia@eryze.com';
-const HEADERS = ['Received at', 'Lead ID', 'Dedupe key', 'Payload hash', 'Envelope JSON', 'Owner email', 'Confirmation', 'Lifecycle'];
+const INTERNAL_HEADERS = ['Received at', 'Lead ID', 'Dedupe key', 'Payload hash', 'Envelope JSON', 'Owner email', 'Confirmation', 'Lifecycle'];
+const CONTACT_HEADERS = ['Company', 'Name', 'Email', 'Website', 'Message', 'Callback phone', 'Callback time',
+  'Landing page', 'Source', 'Medium', 'Campaign', 'Ad variant'];
+const HEADERS = INTERNAL_HEADERS.concat(CONTACT_HEADERS);
 
 function settings_() {
   return PropertiesService.getScriptProperties().getProperties();
@@ -11,9 +14,12 @@ function setupInquiryReceiver() {
   const settings = settings_();
   const workbook = SpreadsheetApp.openById(settings.SPREADSHEET_ID);
   const sheet = workbook.getSheetByName(SHEET_NAME) || workbook.insertSheet(SHEET_NAME);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet.setFrozenRows(1);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    updateInquirySheet_(sheet);
+  } finally {
+    lock.releaseLock();
   }
   const timers = ScriptApp.getProjectTriggers().map(trigger => trigger.getHandlerFunction());
   if (!timers.includes('deliverInquiryEmails')) {
@@ -22,6 +28,36 @@ function setupInquiryReceiver() {
   if (!timers.includes('pruneUnconvertedInquiries')) {
     ScriptApp.newTrigger('pruneUnconvertedInquiries').timeBased().everyDays(1).create();
   }
+}
+
+function updateInquirySheet_(sheet) {
+  if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
+  const contactStart = INTERNAL_HEADERS.length + 1;
+  sheet.getRange(1, contactStart, 1, CONTACT_HEADERS.length).setValues([CONTACT_HEADERS]);
+  const count = sheet.getLastRow() - 1;
+  if (count > 0) {
+    const envelopes = sheet.getRange(2, 5, count, 1).getValues();
+    const contactRows = envelopes.map(([value]) => {
+      try {
+        return contactRow_(JSON.parse(value));
+      } catch {
+        return CONTACT_HEADERS.map(() => '');
+      }
+    });
+    sheet.getRange(2, contactStart, count, CONTACT_HEADERS.length).setValues(contactRows);
+  }
+  sheet.setFrozenRows(1);
+  sheet.hideColumns(3, 3);
+  sheet.setColumnWidth(contactStart + CONTACT_HEADERS.indexOf('Message'), 350);
+  SpreadsheetApp.flush();
+}
+
+function contactRow_(envelope) {
+  const { contact, context } = envelope;
+  const source = context.attribution || {};
+  return [contact.company, contact.name, contact.email, contact.website, contact.message, contact.phone,
+    contact.contactTime, context.pagePath, source.utm_source, source.utm_medium, source.utm_campaign, source.utm_content]
+    .map(value => typeof value === 'string' ? (/^[\s]*[=+@-]/.test(value) ? "'" + value : value) : '');
 }
 
 function json_(data) {
@@ -69,7 +105,7 @@ function doPost(event) {
     const forAddress = lastDay.filter((row) => JSON.parse(row[4]).contact.email.toLowerCase() === email.toLowerCase());
     if (lastDay.length >= 40 || forAddress.length >= 2) return json_({ error: 'rate_limited' });
     sheet.appendRow([new Date(), envelope.leadId, envelope.dedupeKey, envelope.payloadHash,
-      JSON.stringify(envelope), 'pending', 'pending', 'inquiry']);
+      JSON.stringify(envelope), 'pending', 'pending', 'inquiry', ...contactRow_(envelope)]);
     SpreadsheetApp.flush();
     return json_({
       accepted: true, durable: true, leadId: envelope.leadId, duplicate: false, dedupeKey: envelope.dedupeKey,
