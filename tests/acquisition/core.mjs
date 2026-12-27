@@ -1,7 +1,7 @@
 import {test} from 'node:test'; import assert from 'node:assert/strict';
 import {validateInquiry} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/validation.js';
 import {sanitizeAttribution,withAttribution} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/attribution.js';
-import {HttpLeadSink,createEnvelope} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/intake.js';
+import {AppsScriptLeadSink,HttpLeadSink,createEnvelope} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/intake.js';
 import {handleInquiry} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/handler.js';
 import {registry,canViewProfile,publishedPaths} from '/private/tmp/eryze-acquisition-tests/content/icp/registry.js';
 const valid=()=>({company:'Synthetic Studio',name:'Test Person',email:'test@example.invalid',message:'Synthetic integration test only.',contactMethod:'email',locale:'bg',pagePath:'/bg/automation',icpId:'automation',offer:'inquiry',consent:'necessary',attribution:{utm_source:'test'},idempotencyKey:crypto.randomUUID(),startedAt:Date.now()-5000});
@@ -24,4 +24,64 @@ test('business website inquiries accept a bare website and retain campaign conte
   assert.equal(result.value.attribution.utm_campaign, 'website-first-bg');
   assert.ok(!validateInquiry({ ...inquiry, website: 'https://name:password@firma.bg' }).ok);
   assert.ok(!validateInquiry({ ...inquiry, website: 'https:broken.bg' }).ok);
+});
+
+test('campaign variant sends consented source and its landing path to the receiver', async () => {
+  const attribution = {
+    utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'website-first-bg',
+    utm_content: 'developer-availability',
+  };
+  const body = {
+    ...valid(), icpId: 'property-developers', pagePath: '/bg/property-developers-availability',
+    offer: 'assessment', consent: 'measurement', attribution,
+  };
+  const envelopes = [];
+  const sink = new HttpLeadSink('https://intake.example.invalid', 'synthetic-token', async (_url, init) => {
+    const envelope = JSON.parse(init.body);
+    envelopes.push(envelope);
+    return Response.json({
+      accepted: true, durable: true, leadId: envelope.leadId,
+      duplicate: false, dedupeKey: envelope.dedupeKey,
+    });
+  });
+  const submit = payload => handleInquiry(new Request('https://eryze.com/api/inquiries', {
+    method: 'POST', headers: { origin: 'https://eryze.com', 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  }), () => sink);
+  assert.equal((await submit(body)).status, 201);
+  assert.deepEqual(envelopes[0].context.attribution, attribution);
+  assert.equal(envelopes[0].context.pagePath, body.pagePath);
+  assert.equal(envelopes[0].context.icpId, body.icpId);
+  assert.equal((await submit({ ...body, consent: 'necessary', idempotencyKey: crypto.randomUUID() })).status, 201);
+  assert.deepEqual(envelopes[1].context.attribution, {});
+  assert.equal((await submit({ ...body, icpId: 'business-websites' })).status, 422);
+});
+
+test('Apps Script receipt follows the Google content redirect without forwarding the token', async () => {
+  const envelope = await createEnvelope(validateInquiry(valid()).value);
+  const scriptUrl = new URL('https://script.google.com/macros/s/synthetic-id/exec');
+  const content = 'https://script.googleusercontent.com/macros/echo?user_content_key=synthetic';
+  const token = 'synthetic-secret';
+  const requested = [];
+  const receiver = new AppsScriptLeadSink(scriptUrl, token, async (url, init) => {
+    requested.push({ url: String(url), method: init.method });
+    if (init.method === 'POST') {
+      assert.equal(JSON.parse(init.body).token, token);
+      assert.equal(JSON.parse(init.body).envelope.dedupeKey, envelope.dedupeKey);
+      return new Response(null, { status: 302, headers: { Location: content } });
+    }
+    assert.equal(init.body, undefined);
+    assert.equal(init.headers, undefined);
+    return Response.json({
+      accepted: true, durable: true, leadId: envelope.leadId,
+      duplicate: false, dedupeKey: envelope.dedupeKey,
+    });
+  });
+  assert.equal((await receiver.accept(envelope)).leadId, envelope.leadId);
+  assert.deepEqual(requested, [
+    { url: scriptUrl.href, method: 'POST' }, { url: content, method: 'GET' },
+  ]);
+  const unexpectedRedirect = new AppsScriptLeadSink(scriptUrl, token, async () =>
+    new Response(null, { status: 302, headers: { Location: 'https://outside.example.invalid/macros/echo' } }));
+  await assert.rejects(() => unexpectedRedirect.accept(envelope), { code: 'unverified_acceptance' });
 });

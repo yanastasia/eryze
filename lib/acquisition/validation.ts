@@ -1,3 +1,4 @@
+import { getCampaignVariant } from "../../content/icp/campaign-variants";
 import { isIcpId, type IcpId, type Locale } from "../../content/icp/registry";
 import { sanitizeAttribution, type Attribution, type Consent } from "./attribution";
 export type Inquiry = {
@@ -33,7 +34,10 @@ export function validateInquiry(input: unknown): { ok: true; value: Inquiry } | 
   if (locale !== "en" && locale !== "bg") errors.form = "invalid";
   if (icpId !== undefined && icpId !== "" && !isIcpId(icpId)) errors.form = "invalid";
   const prefix = locale === "bg" ? "/bg" : "";
-  if (pagePath !== `${prefix}/contact` && !(isIcpId(icpId) && pagePath === `${prefix}/${icpId}`)) errors.form = "invalid";
+  const slug = pagePath.slice(prefix.length + 1);
+  const profile = getCampaignVariant(slug)?.profile ?? slug;
+  const validLanding = isIcpId(icpId) && profile === icpId && pagePath === `${prefix}/${slug}`;
+  if (pagePath !== `${prefix}/contact` && !validLanding) errors.form = "invalid";
   if (offer !== "inquiry" && offer !== "assessment") errors.form = "invalid";
   if (consent !== "necessary" && consent !== "measurement") errors.form = "invalid";
   const idempotencyKey = text("idempotencyKey");

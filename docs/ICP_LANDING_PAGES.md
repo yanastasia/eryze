@@ -4,7 +4,7 @@ The existing English pages moved mechanically under `app/(en)` to support separa
 
 ## Routes and content
 
-Published profiles: `/property-developers`, `/real-estate`, `/automation`, and `/bg` equivalents. Bulgarian overview `/bg`; contact `/contact` and `/bg/contact`; operational preview notices `/privacy` and `/bg/privacy` (noindex).
+Published profiles: `/business-websites`, `/property-developers`, `/real-estate`, `/automation`, and `/bg` equivalents. Bulgarian overview `/bg`; contact `/contact` and `/bg/contact`; inquiry notices `/privacy` and `/bg/privacy` (noindex). Campaign variants are served on dedicated routes and use the base page as their canonical URL.
 
 Development-only profiles: `/professional-services`, `/hospitality`, `/fitness-wellness`, `/startups` and Bulgarian equivalents. They return 404 in production, including their OG endpoints, and are absent from sitemap/public navigation. Never change publication status before content and proof approval. Preview them using `pnpm dev`; production preview intentionally hides drafts.
 
@@ -12,7 +12,7 @@ Add an ID and bilingual content to `content/icp/registry.ts`. Set status `previe
 
 ## Inquiry integration — launch blocker
 
-No live receiver is configured. The preview says so and returns 503 rather than claiming submission. Email preparation is a user-initiated fallback, never a conversion. No real emails, meetings or notifications are sent by tests.
+Online intake requires an approved live receiver. The repository includes a [Google Workspace receiver and setup guide](../tools/inquiry-receiver/README.md). Without runtime configuration, the preview returns 503 rather than claiming submission. Email preparation is a user-initiated fallback, never a conversion. No real emails, meetings or notifications are sent by tests.
 
 Set server-only `LEAD_INTAKE_URL`, `LEAD_INTAKE_TOKEN`, `LEAD_INTAKE_VERIFIED=true` only after reviewing an existing approved HTTPS receiver. No provider, database, paid service or production credentials were created. Configure runtime secrets through the existing deployment environment; never put the token in NEXT_PUBLIC variables. Verify environment bindings in the actual Cloudflare preview before launch.
 
@@ -20,7 +20,7 @@ The receiver must authenticate the token, validate the version-1 envelope, atomi
 
 The route bounds streamed requests, validates same-origin JSON, normalizes and validates fields, checks a honeypot/minimum fill interval, and provides a bounded process-local burst guard. **The guard is not distributed**; the approved receiver must additionally enforce atomic durable quotas and bot controls before live intake. Cloudflare owns the trusted `cf-connecting-ip` header in deployed operation. Contact values are confined to the private receiver envelope, never event payloads or application logs.
 
-The receiver is responsible for durable storage, access controls, retention/deletion, delivery reconciliation and operational notification. Document the chosen retrieval procedure before release: owner signs into approved receiver, reviews `new` inquiries by timestamp/lead ID, reconciles duplicate keys, then records reviewed/qualified/unqualified, booked/attended, proposal and won/lost outcomes. No notification adapter or CRM integration is enabled. Do not treat this seam as a completed live backend.
+The receiver is responsible for durable storage, access controls, retention/deletion, delivery reconciliation and operational notification. Document the chosen retrieval procedure before release: owner signs into approved receiver, reviews `new` inquiries by timestamp/lead ID, reconciles duplicate keys, then records reviewed/qualified/unqualified, booked/attended, proposal and won/lost outcomes. The Google Workspace receiver queues the owner notification and a transactional confirmation with a booking link. A live receiver and mail delivery still need a test on the published site.
 
 ## Booking, phone and measurement
 
@@ -28,7 +28,7 @@ Verified Google Calendar appointment links and E.164 business phone numbers are 
 
 No analytics vendor is installed. Measurement is necessary-only by default. With explicit opt-in, bounded UTM identifiers are stored in sessionStorage and propagated across campaign links. First known attribution is retained; arbitrary parameters and click IDs are dropped. Consent preference uses localStorage; changing to necessary-only clears campaign storage. `eryze:acquisition` CustomEvents contain allowlisted context only. No events are dispatched without measurement consent. One new accepted callback emits `callback_requested`, rather than counting both callback and inquiry. Refresh and duplicate acknowledgements do not emit accepted-lead events. Downstream outcomes require authenticated human/provider reconciliation; no fabricated booking confirmations.
 
-The operational privacy notice is a draft. Controller identity, lawful basis, approved subprocessors, retention, data requests and regional consent requirements require owner/legal review before accepting real inquiries. Update the notice to describe the configured receiver before enabling it.
+The bilingual notice describes the proposed Google Workspace receiver and a 90-day period for inquiries that do not become projects. Review the stated basis, provider disclosures, mailbox handling, and retention before enabling real intake.
 
 ## Verification and preview
 

@@ -1,3 +1,4 @@
+import { campaignVariants, getCampaignVariant, type CampaignVariantId } from "./campaign-variants";
 import { businessWebsites } from "./business-websites";
 
 export type Locale = "en" | "bg";
@@ -220,9 +221,29 @@ export const registry: readonly IcpProfile[] = [...profiles, ...draftDefinitions
     bg: { ...draft.bg, seoTitle: draft.bg.label, modules: draft.modules.map(m => m.bg), faq: faq("bg", draft.integration.bg) },
   },
 }))];
-export function getProfile(slug: string) { return registry.find(profile => profile.id === slug); }
+export type LandingSlug = IcpId | CampaignVariantId;
+
+export function getProfile(slug: string): IcpProfile | undefined {
+  const variant = getCampaignVariant(slug);
+  const profile = registry.find(profile => profile.id === (variant?.profile ?? slug));
+  if (!variant || !profile) return profile;
+  return {
+    ...profile,
+    copy: {
+      bg: { ...profile.copy.bg, ...variant.hero.bg },
+      en: { ...profile.copy.en, ...variant.hero.en },
+    },
+  };
+}
+
+export function landingSlugs() {
+  return [
+    ...registry.filter(canViewProfile).map(profile => profile.id),
+    ...(Object.keys(campaignVariants) as CampaignVariantId[]),
+  ];
+}
 export function isIcpId(value: unknown): value is IcpId { return typeof value === "string" && icpIds.some(id => id === value); }
-export function icpPath(id: IcpId, locale: Locale) { return `${locale === "bg" ? "/bg" : ""}/${id}`; }
+export function icpPath(id: LandingSlug, locale: Locale) { return `${locale === "bg" ? "/bg" : ""}/${id}`; }
 // Drafts are available on local development only. A production build cannot accidentally expose them.
 export function canViewProfile(profile: IcpProfile) { return profile.status === "published" || process.env.NODE_ENV === "development"; }
 export function publishedPaths() { return registry.filter(p => p.status === "published").flatMap(p => [icpPath(p.id, "en"), icpPath(p.id, "bg")]); }

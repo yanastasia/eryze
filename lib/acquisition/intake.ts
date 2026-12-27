@@ -20,16 +20,56 @@ export class HttpLeadSink implements LeadSink {
     if (response.status === 429) throw new IntakeError(429, "rate_limited");
     if (response.status === 409) throw new IntakeError(409, "idempotency_conflict");
     if (!response.ok) throw new IntakeError(503, "unavailable");
-    const ack: unknown = await response.json();
-    if (!ack || typeof ack !== "object" || Reflect.get(ack, "accepted") !== true || Reflect.get(ack, "durable") !== true ||
-      typeof Reflect.get(ack, "leadId") !== "string" || !uuidPattern.test(String(Reflect.get(ack, "leadId"))) ||
-      Reflect.get(ack, "dedupeKey") !== envelope.dedupeKey || typeof Reflect.get(ack, "duplicate") !== "boolean") throw new IntakeError(503, "unverified_acceptance");
-    return ack as Acceptance;
+    return readAcceptance(await response.json(), envelope.dedupeKey);
   }
 }
+
+function readAcceptance(ack: unknown, dedupeKey: string): Acceptance {
+  if (!ack || typeof ack !== "object" || Reflect.get(ack, "accepted") !== true || Reflect.get(ack, "durable") !== true ||
+    typeof Reflect.get(ack, "leadId") !== "string" || !uuidPattern.test(String(Reflect.get(ack, "leadId"))) ||
+    Reflect.get(ack, "dedupeKey") !== dedupeKey || typeof Reflect.get(ack, "duplicate") !== "boolean") {
+    throw new IntakeError(503, "unverified_acceptance");
+  }
+  return ack as Acceptance;
+}
+
+export class AppsScriptLeadSink implements LeadSink {
+  constructor(private url: URL, private token: string, private request: typeof fetch = fetch) {
+    if (url.origin !== "https://script.google.com" || !/^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname) ||
+      url.username || url.password || url.hash || url.search || !token) throw new IntakeError(503, "unconfigured");
+  }
+
+  async accept(envelope: LeadEnvelope): Promise<Acceptance> {
+    const signal = AbortSignal.timeout(8000);
+    const initial = await this.request(this.url, {
+      method: "POST", redirect: "manual", signal, cache: "no-store",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: this.token, envelope }),
+    });
+    let response = initial;
+    if (initial.status === 302 || initial.status === 303) {
+      const redirected = new URL(initial.headers.get("Location") ?? "", this.url);
+      if (redirected.origin !== "https://script.googleusercontent.com" || redirected.pathname !== "/macros/echo" ||
+        redirected.username || redirected.password || redirected.hash) throw new IntakeError(503, "unverified_acceptance");
+      response = await this.request(redirected, { method: "GET", redirect: "error", signal, cache: "no-store" });
+    }
+    if (!response.ok) throw new IntakeError(503, "unavailable");
+    const ack: unknown = await response.json();
+    if (ack && typeof ack === "object") {
+      const error = Reflect.get(ack, "error");
+      if (error === "rate_limited") throw new IntakeError(429, error);
+      if (error === "idempotency_conflict") throw new IntakeError(409, error);
+    }
+    return readAcceptance(ack, envelope.dedupeKey);
+  }
+}
+
 export function configuredSink(): LeadSink {
-  if (!process.env.LEAD_INTAKE_URL || !process.env.LEAD_INTAKE_TOKEN || process.env.LEAD_INTAKE_VERIFIED !== "true") throw new IntakeError(503, "unconfigured");
-  return new HttpLeadSink(process.env.LEAD_INTAKE_URL, process.env.LEAD_INTAKE_TOKEN);
+  const { LEAD_INTAKE_URL, LEAD_INTAKE_TOKEN, LEAD_INTAKE_VERIFIED } = process.env;
+  if (!LEAD_INTAKE_URL || !LEAD_INTAKE_TOKEN || LEAD_INTAKE_VERIFIED !== "true") throw new IntakeError(503, "unconfigured");
+  const url = new URL(LEAD_INTAKE_URL);
+  return url.origin === "https://script.google.com"
+    ? new AppsScriptLeadSink(url, LEAD_INTAKE_TOKEN)
+    : new HttpLeadSink(LEAD_INTAKE_URL, LEAD_INTAKE_TOKEN);
 }
 export async function createEnvelope(inquiry: Inquiry): Promise<LeadEnvelope> {
   const { idempotencyKey, company, name, email, message, website, contactMethod, phone, contactTime, ...context } = inquiry;

@@ -23,10 +23,12 @@ const deliverySteps = {
     ["Разработваме", "Проектираме, реализираме и преглеждаме работата заедно."], ["Предаваме", "Тестваме, документираме и предаваме достъпите. При нужда обсъждаме поддръжка."],
   ],
 };
-export function LandingPage({ profile, locale }: { profile: IcpProfile; locale: Locale }) {
+export function LandingPage({ profile, locale, slug = profile.id }: { profile: IcpProfile; locale: Locale; slug?: string }) {
   const c = profile.copy[locale], bg = locale === "bg", path = icpPath(profile.id, locale);
   const headings = sectionCopy[profile.id][locale];
+  const inquiryPath = `${bg ? "/bg" : ""}/${slug}`;
   const websiteCampaign = profile.id === "business-websites" || profile.id === "property-developers";
+  const contactConfig = getPublicContactConfig();
   const contact = `${bg ? "/bg" : ""}/contact?icp=${profile.id}&offer=assessment`;
   return <article className="icp-page" lang={locale}>
     <JsonLd data={[
@@ -50,7 +52,7 @@ export function LandingPage({ profile, locale }: { profile: IcpProfile; locale: 
       <section className="icp-section" aria-labelledby="icp-modules-title"><div className="icp-section-heading"><h2 id="icp-modules-title">{headings.modules}</h2>{!websiteCampaign ? <p>{bg ? "Преди оферта уточняваме кои функции са Ви нужни, какви данни ще използват и с кои системи трябва да работят." : "These modules illustrate a possible scope. Features and integrations are agreed after discovery."}</p> : null}</div><div className="icp-modules">{c.modules.map((module, i) => <div className="icp-module" key={module.title}><span className="icp-small-label">0{i + 1}{module.optional ? ` / ${bg ? "по избор" : "optional"}` : ""}</span><h3>{module.title}</h3><p>{module.description}</p></div>)}</div></section>
       {!websiteCampaign ? <section className="icp-section" aria-labelledby="icp-process-title"><div className="icp-section-heading"><h2 id="icp-process-title">{bg ? "Как ще разработим и предадем проекта Ви." : "How we develop and hand over your project."}</h2></div><ol className="icp-process">{deliverySteps[locale].map(([title, description], i) => <li key={title}><span className="icp-small-label">0{i + 1}</span><h3>{title}</h3><p>{description}</p></li>)}</ol></section> : null}
       <section className="icp-section icp-faq" aria-labelledby="icp-faq-title"><div><h2 id="icp-faq-title">{headings.faq}</h2></div><div>{c.faq.map(item => <details key={item.question}><summary>{item.question}<span aria-hidden="true">+</span></summary><p>{item.answer}</p></details>)}</div></section>
-      <section id="inquiry" className="icp-section icp-inquiry" aria-labelledby="icp-inquiry-title"><div><h2 id="icp-inquiry-title">{headings.inquiry}</h2><p>{websiteCampaign ? (bg ? "Опишете целта си. Ако имате сайт, изпратете адреса му." : "Share your goal and your site address, if you have one.") : (bg ? "Опишете какво искате да промените и как работите сега. Ще Ви отговорим по имейл, за да уточним изискванията." : "Tell us about your goal and current setup. We’ll discuss a useful next step by email.")}</p><BookingCTA locale={locale} config={getPublicContactConfig()} /></div><LeadForm locale={locale} icpId={profile.id} pagePath={path} offer={websiteCampaign ? "assessment" : "inquiry"} intakeReady={Boolean(process.env.LEAD_INTAKE_URL && process.env.LEAD_INTAKE_TOKEN) && process.env.LEAD_INTAKE_VERIFIED === "true"} /></section>
+      <section id="inquiry" className="icp-section icp-inquiry" aria-labelledby="icp-inquiry-title"><div><h2 id="icp-inquiry-title">{headings.inquiry}</h2><p>{websiteCampaign ? (bg ? "Опишете целта си. Ако имате сайт, изпратете адреса му." : "Share your goal and your site address, if you have one.") : (bg ? "Опишете какво искате да промените и как работите сега. Ще Ви отговорим по имейл, за да уточним изискванията." : "Tell us about your goal and current setup. We’ll discuss a useful next step by email.")}</p><BookingCTA locale={locale} config={contactConfig} /></div><LeadForm locale={locale} icpId={profile.id} pagePath={inquiryPath} offer={websiteCampaign ? "assessment" : "inquiry"} bookingUrl={websiteCampaign ? contactConfig.bookingUrl : undefined} intakeReady={Boolean(process.env.LEAD_INTAKE_URL && process.env.LEAD_INTAKE_TOKEN) && process.env.LEAD_INTAKE_VERIFIED === "true"} /></section>
     </Container>
   </article>;
 }
