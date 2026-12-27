@@ -1,5 +1,6 @@
 import {test} from 'node:test'; import assert from 'node:assert/strict';
 import {validateInquiry} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/validation.js';
+import {analyticsAction,analyticsPage,measurementId} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/analytics.js';
 import {sanitizeAttribution,withAttribution} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/attribution.js';
 import {AppsScriptLeadSink,HttpLeadSink,createEnvelope} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/intake.js';
 import {handleInquiry} from '/private/tmp/eryze-acquisition-tests/lib/acquisition/handler.js';
@@ -115,4 +116,23 @@ test('receiver adapters work with Workers manual redirects and reject unexpected
   const extraHop = new AppsScriptLeadSink(scriptUrl, 'synthetic-token', manualOnly(url =>
     url === scriptUrl.href ? allowedRedirect() : unexpectedRedirect()));
   await assert.rejects(() => extraHop.accept(envelope), { code: 'unavailable' });
+});
+
+test('analytics sends a bounded path and campaign labels without contact data or receipt IDs', () => {
+  const page = analyticsPage('/bg/property-developers-team', 'https://eryze.com',
+    'https://search.example/path?email=person@example.invalid',
+    { utm_source: 'google', utm_medium: 'cpc', utm_content: 'developer-team', utm_term: 'person.name' });
+  assert.deepEqual(page, {
+    page_location: 'https://eryze.com/bg/property-developers-team?utm_source=google&utm_medium=cpc&utm_content=developer-team',
+    page_referrer: 'https://search.example',
+  });
+  assert.equal(analyticsPage('/person@example.invalid', 'https://eryze.com', '', {}).page_location, 'https://eryze.com/');
+  assert.equal(measurementId('G-SYNTHETIC1'), 'G-SYNTHETIC1');
+  assert.equal(measurementId('G-<invalid>'), undefined);
+  const event = analyticsAction({
+    name: 'inquiry_submitted', locale: 'bg', leadId: 'private-receipt', email: 'person@example.invalid', placement: 'form',
+  });
+  assert.deepEqual(event, { name: 'generate_lead', fields: { language: 'bg', placement: 'form', lead_type: 'inquiry' } });
+  assert.equal(analyticsAction({ name: 'landing_view' }), undefined);
+  assert.equal(analyticsAction({ name: 'booking_click', locale: 'en' }).name, 'booking_click');
 });

@@ -1,4 +1,5 @@
 import { Container } from "@/components/site/container";
+import { configuredMeasurementId } from "@/lib/acquisition/analytics-config";
 import type { Locale } from "@/content/icp/registry";
 import "./icp.css";
 
@@ -16,6 +17,7 @@ const copy = {
     retention: "Пазим запитвания, по които не е започнал проект, до 90 дни от получаването им. Ако започнем проект, пазим необходимите данни според договора и приложимите законови задължения.",
     measurement: "Измерване по избор",
     tracking: "Формата работи и без измерване. Ако дадете съгласие, запазваме означенията на кампанията за сесията и ги прилагаме към изпратеното запитване. Те се пазят заедно с него. Можете да оттеглите съгласието си за бъдещо измерване от „Настройки за измерване“. Не зареждаме рекламни пиксели и не събираме идентификатори на рекламни кликове.",
+    analytics: "Ако разрешите измерване, използваме Google Analytics, за да измерваме посещенията, източниците, натисканията на бутони и получените запитвания. Google обработва технически данни и може да използва аналитични бисквитки. Не изпращаме данни от формата и рекламните функции са изключени. Можете да спрете бъдещото измерване от настройките на сайта.",
     rights: "Вашите права",
     requests: "Можете да поискате достъп, корекция, изтриване или ограничаване на обработването. При приложимите условия можете да възразите, да поискате преносимост или да оттеглите съгласието си. Можете да подадете жалба до компетентен надзорен орган, включително Комисията за защита на личните данни в България.",
     preview: "Проект на политика за преглед. Описаното приемане на онлайн запитвания се активира след потвърждение на настройките и срока за съхранение.",
@@ -31,6 +33,7 @@ const copy = {
     retention: "We keep inquiries that do not become projects for up to 90 days from receipt. If a project starts, relevant records are kept according to the contract and applicable legal obligations.",
     measurement: "Optional measurement",
     tracking: "The form works without measurement. If you consent, we retain campaign labels for the session and attach them to the inquiry when you submit it. The labels follow the inquiry’s retention period. Use Measurement preferences to withdraw consent for future measurement. We do not load advertising pixels or collect ad click identifiers.",
+    analytics: "If you allow measurement, we use Google Analytics to count visits, sources, button clicks and accepted inquiries. Google processes technical data and may use analytics cookies. We do not send form details, and advertising features are disabled. You can stop future measurement in the site preferences.",
     rights: "Your rights",
     requests: "You can request access, correction, erasure or restriction. Where applicable, you can object, ask for portability or withdraw consent. You can lodge a complaint with the relevant supervisory authority, including Bulgaria’s Commission for Personal Data Protection.",
     preview: "Draft notice for review. Online intake will be enabled after the service configuration and retention period are confirmed.",
@@ -52,6 +55,7 @@ export function InquiryPrivacyPage({ locale }: { locale: Locale }) {
     <p>{t.retention}</p>
     <h2>{t.measurement}</h2>
     <p>{t.tracking}</p>
+    {configuredMeasurementId() ? <p>{t.analytics}</p> : null}
     <h2>{t.rights}</h2>
     <p>{t.requests}</p>
   </Container>;

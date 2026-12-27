@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Instrument_Serif, Newsreader } from "next/font/google";
 
 import "@/app/globals.css";
+import "@/components/site/icp/icp.css";
 
 import { AcquisitionProvider } from "@/components/site/icp/acquisition-provider";
 import { JsonLd } from "@/components/seo/json-ld";
