@@ -18,9 +18,11 @@ export function validateInquiry(input: unknown): { ok: true; value: Inquiry } | 
   if (name.length < 2 || name.length > 120 || /[\r\n\x00-\x1f]/.test(name)) errors.name = "required";
   if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) errors.email = "email";
   if (message.length < 10 || message.length > 4000 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(message)) errors.message = "message";
-  const website = text("website");
+  const websiteInput = text("website");
+  const bareWebsite = /^[\p{L}\p{N}.-]+\.[\p{L}][\p{L}\p{N}-]*(?::\d+)?(?:[/?#][^\s]*)?$/u;
+  const website = bareWebsite.test(websiteInput) ? `https://${websiteInput}` : websiteInput;
   if (website) {
-    try { const url = new URL(website); if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || website.length > 500) errors.website = "url"; }
+    try { const url = new URL(website); if (!/^https?:\/\//i.test(website) || !["http:", "https:"].includes(url.protocol) || url.username || url.password || website.length > 500) errors.website = "url"; }
     catch { errors.website = "url"; }
   }
   const contactMethod = get("contactMethod"), phone = text("phone"), contactTime = text("contactTime");

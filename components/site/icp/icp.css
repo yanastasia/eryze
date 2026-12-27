@@ -10,6 +10,7 @@ html[lang="bg"] .icp-page h1, html[lang="bg"] .icp-page h2 { font-family: var(--
 .icp-page h1 { font-family: var(--font-display-family), Georgia, serif; font-size: clamp(2.75rem, 4.5vw, 4.9rem); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; margin: 1.6rem 0; font-weight: 400; }
 html[lang="bg"] .icp-page h1 { font-size: clamp(2.05rem, 3.35vw, 3.65rem); font-weight: 500; line-height: 1.14; }
 .icp-intro { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.75; color: var(--muted-foreground); max-width: 39rem; }
+.icp-offer-note { margin-top: 1rem; max-width: 38rem; padding-inline-start: 1rem; border-inline-start: 2px solid currentColor; font-size: .95rem; line-height: 1.65; }
 .icp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 1.8rem; margin-top: 2rem; }
 .icp-button { display: inline-flex; justify-content: space-between; align-items: center; gap: 1.25rem; min-height: 3.25rem; padding: .85rem 1.35rem; border-radius: 2rem; background: var(--primary); color: var(--primary-foreground); font-size: .93rem; line-height: 1.5; font-weight: 500; transition: background 180ms; cursor: pointer; text-align: left; }
 .icp-button:hover { background: #6924d9; }

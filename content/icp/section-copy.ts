@@ -2,8 +2,12 @@ import type { IcpId, Locale } from "./registry";
 type SectionCopy = { pains: string; modules: string; faq: string; inquiry: string };
 export const sectionCopy: Record<IcpId, Record<Locale, SectionCopy>> = {
   "property-developers": {
-    bg: { pains: "Плановете, наличностите и запитванията често остават на различни места.", modules: "Избор на апартамент, планове и запитвания в сайта на проекта.", faq: "Наличности, интеграции и поддръжка на имотния сайт.", inquiry: "Поискайте предложение за сайта на Вашата сграда." },
-    en: { pains: "Floor plans, availability and inquiries often live in separate places.", modules: "Apartment selection, floor plans and project inquiries.", faq: "Availability, integrations and maintaining your property website.", inquiry: "Get a proposal for your development website." },
+    bg: { pains: "Плановете, наличностите и запитванията често остават на различни места.", modules: "Жилища, наличности и запитвания в сайта на проекта.", faq: "Наличности, интеграции и поддръжка на имотния сайт.", inquiry: "Разкажете ни за жилищния проект." },
+    en: { pains: "Floor plans, availability and inquiries often live in separate places.", modules: "Homes, availability and project inquiries.", faq: "Availability, integrations and maintaining your property website.", inquiry: "Tell us about your development." },
+  },
+  "business-websites": {
+    bg: { pains: "Какво трябва да може да направи клиентът на сайта?", modules: "Какво ще има в новия сайт?", faq: "Въпроси за изработката", inquiry: "Разкажете ни за новия сайт." },
+    en: { pains: "What should a customer be able to do?", modules: "What the new site includes", faq: "Questions about the build", inquiry: "Tell us about the new site." },
   },
   "real-estate": {
     bg: { pains: "Обявата е обновена. Информацията в CRM и порталите също ли е актуална?", modules: "Управление на обяви и разпределяне на запитвания към брокери.", faq: "Импорт на обяви, права на брокерите и връзка с CRM.", inquiry: "Как управлявате обявите и запитванията в агенцията си?" },

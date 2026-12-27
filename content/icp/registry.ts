@@ -1,9 +1,12 @@
+import { businessWebsites } from "./business-websites";
+
 export type Locale = "en" | "bg";
-export const icpIds = ["property-developers", "real-estate", "automation", "professional-services", "hospitality", "fitness-wellness", "startups"] as const;
+export const icpIds = ["property-developers", "business-websites", "real-estate", "automation", "professional-services", "hospitality", "fitness-wellness", "startups"] as const;
 export type IcpId = (typeof icpIds)[number];
 export type Module = { title: string; description: string; optional?: boolean };
 export type IcpCopy = {
   label: string; title: string; description: string; cta: string; seoTitle: string;
+  offerNote?: string;
   pains: [string, string, string]; solutionTitle: string; solution: string;
   modules: Module[]; faq: { question: string; answer: string }[];
   visual: { title: string; steps: [string, string, string]; detail: string };
@@ -23,49 +26,58 @@ export const profiles: readonly IcpProfile[] = [
     id: "property-developers", status: "published", proof: "pautalia",
     copy: {
       en: {
-        label: "For property developers", seoTitle: "Property development websites & interactive platforms",
-        title: "Turn interest in your development into property inquiries.",
-        description: "We build development websites with floor and apartment selection, plans and current availability. Buyers find a property that fits and send an inquiry straight to your sales team.", cta: "Get a proposal for your development",
-        pains: ["Your project is ready to present, but buyers have to piece together plans from separate PDFs.", "Availability changes, while the website and your sales records need separate updates.", "Inquiries arrive without the apartment details your team needs to start a useful conversation."],
-        solutionTitle: "From the whole building to one considered inquiry.",
-        solution: "Connect the building overview, floor plans and apartment details in a clear mobile experience. Give buyers context before they contact your team, and agree how availability will be maintained before development begins.",
+        label: "For property developers", seoTitle: "Sales websites for residential developments",
+        title: "Get inquiries that tell you which home the buyer wants.",
+        description: "A new sales website for one residential development. Buyers see availability, choose a home and send an inquiry with its reference attached.",
+        cta: "Request a 15-minute call",
+        offerNote: "€4,500 excl. VAT for one development, including €500 for scoping. After scoping, you can stop and keep the scope and quote.",
+        pains: ["Buyers check separate documents to compare homes.", "Availability changes before the website gets an update.", "Inquiries arrive without the property details your team needs."],
+        solutionTitle: "Show what’s available. Keep control of how you share prices.",
+        solution: "Your team decides who updates availability and whether to publish prices or share them on request. Each inquiry carries the selected home’s reference into a single inquiry list.",
         modules: [
-          { title: "Building → floor → apartment", description: "A structured route through your development, with unit details and approved floor plans." },
-          { title: "Project presentation", description: "Architecture, location and approved imagery brought into one coherent story." },
-          { title: "Property-specific inquiries", description: "An inquiry flow that carries the selected property's context to your team." },
-          { title: "Availability administration", description: "An update workflow scoped to your team and the source of your inventory data." },
-          { title: "CRM handoff", description: "Integration feasibility and responsibilities assessed against your existing system.", optional: true },
+          { title: "Homes and availability", description: "A unit list showing the status of each home in one development." },
+          { title: "Property-specific inquiries", description: "The form carries the selected home’s reference to your team." },
+          { title: "Inquiry tracking", description: "A simple record of inquiries for your sales team." },
+          { title: "Two languages and review rounds", description: "Bulgarian and English, with two rounds of revisions." },
+          { title: "Interactive floor selection and CRM", description: "We assess integrations and interactive floor selection separately.", optional: true },
         ],
-        visual: { title: "Pautalia Residence", steps: ["Explore the building", "Compare floor plans", "Inquire about a home"], detail: "Existing project · product design, frontend architecture & integration" },
-        faq: faq("en", [
-          { question: "Can this work with our existing website?", answer: "We first review your current setup. The right scope may be a focused property section, a connected platform or a new project website." },
-          { question: "How will we update availability?", answer: "We agree a source of truth and who maintains it. An admin interface, import or existing inventory integration can be scoped after reviewing your data." },
-          { question: "Will floor plans work on mobile?", answer: "The browsing flow is designed for smaller screens, with readable unit details and alternatives to precise interactions on a large plan." },
-        ]),
+        visual: { title: "Pautalia Residence", steps: ["Explore the building", "Compare floor plans", "Inquire about a home"], detail: "Portfolio example · product design, frontend architecture and integration" },
+        faq: [
+          { question: "What does the offer cost?", answer: "€4,500 excl. VAT for the stated scope. Pay €500 before scoping, €1,750 at signing, €1,350 at the working demo and €900 at written acceptance. Additional features are quoted separately." },
+          { question: "Can we stop after scoping?", answer: "Yes. You keep the scope and quote and decide whether to continue." },
+          { question: "Can the project have its own website?", answer: "Yes. We build a new site for one development and agree how it will connect to your company’s existing channels." },
+          { question: "Who updates availability?", answer: "We agree the source and the people responsible for keeping it current during scoping." },
+          ownership.en,
+        ],
       },
       bg: {
-        label: "За строителни инвеститори", seoTitle: "Сайтове и интерактивни платформи за имотни проекти",
-        title: "Превърнете интереса към Вашата сграда в конкретни запитвания.",
-        description: "Разработваме сайтове за жилищни проекти с избор на етаж и апартамент, планове и актуални наличности. Купувачът намира подходящия имот и изпраща запитване директно до Вашия търговски екип.", cta: "Поискайте предложение за Вашия проект",
-        pains: ["Проектът е готов за представяне, но купувачите трябва да събират информация от отделни PDF планове.", "Наличностите се променят, а сайтът и вътрешните справки се обновяват поотделно.", "Запитванията пристигат без уточнение за кой апартамент се интересува клиентът."],
-        solutionTitle: "Купувачът избира етаж, разглежда апартамента и изпраща запитване.",
-        solution: "Разработваме навигация от сградата до конкретния апартамент. На страницата му купувачът вижда плана, характеристиките и статуса на имота, а запитването посочва за кой апартамент се отнася. Заедно уточняваме кой обновява наличностите и откъде идват данните.",
+        label: "За строителни инвеститори", seoTitle: "Сайт за продажби на жилищен проект",
+        title: "Получавайте запитвания за конкретно жилище.",
+        description: "Нов сайт за продажби на един жилищен проект. Купувачът вижда кои имоти са свободни, избира жилище и изпраща запитване с номера му.",
+        cta: "Заявете 15-минутен разговор",
+        offerNote: "4 500 € без ДДС за един жилищен проект, включително 500 € за задание. След заданието можете да спрете и да запазите документа и офертата.",
+        pains: ["Купувачите отварят отделни документи, за да сравнят жилищата.", "Наличностите се променят, преди сайтът да бъде обновен.", "Запитванията пристигат без уточнение за кой имот се интересува купувачът."],
+        solutionTitle: "Показвате наличностите и Вие решавате как да споделяте цените.",
+        solution: "Уточняваме кой от екипа ще обновява наличностите и дали цените ще се виждат на сайта, или ще се дават при запитване. Номерът на избрания имот влиза в общия списък със запитвания.",
         modules: [
-          { title: "Сграда → етаж → апартамент", description: "Ясен път през проекта с подробности за имотите и одобрени разпределения." },
-          { title: "Представяне на проекта", description: "Архитектура, локация и одобрени изображения в последователен разказ." },
-          { title: "Запитване за конкретен имот", description: "Форма, която предава на екипа контекста за избрания апартамент." },
-          { title: "Управление на наличностите", description: "Процес за обновяване според екипа Ви и източника на данни." },
-          { title: "Връзка с CRM", description: "Възможностите и отговорностите се оценяват спрямо текущата Ви система.", optional: true },
+          { title: "Жилища и наличности", description: "Списък със статус за всяко жилище в един проект." },
+          { title: "Запитване за конкретен имот", description: "Формата изпраща номера на избрания имот към екипа Ви." },
+          { title: "Проследяване на запитванията", description: "Справка с получените запитвания за търговския екип." },
+          { title: "Два езика и два кръга корекции", description: "Български и английски, с два кръга корекции." },
+          { title: "Интерактивен избор на етаж и CRM", description: "Оценяваме интеграциите и интерактивния избор на етаж отделно.", optional: true },
         ],
-        visual: { title: "Pautalia Residence", steps: ["Разгледайте сградата", "Сравнете плановете", "Изпратете запитване"], detail: "Съществуващ проект · продуктов дизайн, frontend архитектура и интеграция" },
-        faq: faq("bg", [
-          { question: "Може ли платформата да се свърже с текущия ни сайт?", answer: "Първо преглеждаме сегашното решение. Подходящият обхват може да е отделна секция, свързана платформа или нов сайт на проекта." },
-          { question: "Как ще обновяваме наличностите?", answer: "Уточняваме основния източник на данни и кой го поддържа. След преглед можем да предложим административен панел, импорт или връзка със съществуваща система." },
-          { question: "Ще се използват ли плановете удобно от телефон?", answer: "Навигацията се проектира за малък екран, с четими детайли и алтернатива на прецизното натискане върху голям план." },
-        ]),
+        visual: { title: "Pautalia Residence", steps: ["Разгледайте сградата", "Сравнете плановете", "Изпратете запитване"], detail: "Пример от портфолиото · продуктов дизайн, фронтенд архитектура и интеграция" },
+        faq: [
+          { question: "Каква е цената?", answer: "4 500 € без ДДС за описания обхват. Плащате 500 € преди заданието, 1 750 € при подписване, 1 350 € при работеща демонстрация и 900 € при писмено приемане. Допълнителните функции се оценяват отделно." },
+          { question: "Можем ли да спрем след заданието?", answer: "Да. Запазвате заданието и офертата и сами решавате дали да продължите." },
+          { question: "Може ли проектът да има собствен сайт?", answer: "Да. Изработваме нов сайт за един жилищен проект и уточняваме как ще го свържем със съществуващите Ви канали." },
+          { question: "Кой обновява наличностите?", answer: "В заданието уточняваме източника на данни и кой отговаря за обновяването им." },
+          ownership.bg,
+        ],
       },
     },
   },
+  businessWebsites,
   {
     id: "real-estate", status: "published", proof: "concept",
     copy: {
