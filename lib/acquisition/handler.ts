@@ -43,6 +43,9 @@ export async function handleInquiry(request: Request, sinkFactory: () => LeadSin
       eventId: `lead:${accepted.leadId}`, type: envelope.type }, accepted.duplicate ? 200 : 201);
   } catch (error) {
     // Never expose provider messages, tokens or inquiry data in responses or logs.
+    if (error instanceof IntakeError && (error.code === "receiver_unauthorized" || error.code === "receiver_rejected")) {
+      return json({ error: "unavailable" }, 503);
+    }
     const status = error instanceof IntakeError ? error.status : 503;
     return json({ error: error instanceof IntakeError ? error.code : "unavailable" }, status);
   }

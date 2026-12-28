@@ -30,7 +30,7 @@ export function LeadForm({ locale, icpId, pagePath, offer = "inquiry", bookingUr
     const body = { ...Object.fromEntries(data), icpId, locale, pagePath, consent, attribution, startedAt: startedAt.current, idempotencyKey: key.current };
     setPending(true); setErrors({}); setStatus("");
     try {
-      const response = await fetch("/api/inquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(12000) });
+      const response = await fetch("/api/inquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(32000) });
       const result: unknown = await response.json();
       if (!result || typeof result !== "object") throw new Error("invalid_response");
       if (response.ok && Reflect.get(result, "accepted") === true && typeof Reflect.get(result, "leadId") === "string") {

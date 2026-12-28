@@ -116,3 +116,83 @@ test('receiver adapters work with Workers manual redirects and reject unexpected
     url === scriptUrl.href ? allowedRedirect() : unexpectedRedirect()));
   await assert.rejects(() => extraHop.accept(envelope), { code: 'unavailable' });
 });
+
+test('a lost Apps Script receipt recovers the same saved inquiry and queues it only once', async () => {
+  const envelope = await createEnvelope(validateInquiry(valid()).value);
+  const url = new URL('https://script.google.com/macros/s/synthetic-id/exec');
+  const contentUrl = 'https://script.googleusercontent.com/macros/echo?user_content_key=synthetic';
+  const serialized = [];
+  const stored = new Map();
+  let firstReceipt = true;
+  const receiver = new AppsScriptLeadSink(url, 'synthetic-token', async (_url, init) => {
+    if (init.method === 'POST') {
+      serialized.push(init.body);
+      const input = JSON.parse(init.body).envelope;
+      if (!stored.has(input.dedupeKey)) stored.set(input.dedupeKey, input.leadId);
+      return new Response(null, { status: 302, headers: { Location: contentUrl } });
+    }
+    if (firstReceipt) {
+      firstReceipt = false;
+      throw new DOMException('Synthetic timeout after durable insert', 'TimeoutError');
+    }
+    return Response.json({
+      accepted: true, durable: true, leadId: stored.get(envelope.dedupeKey),
+      duplicate: true, dedupeKey: envelope.dedupeKey,
+    });
+  });
+  const recovered = await receiver.accept(envelope);
+  assert.equal(recovered.leadId, envelope.leadId);
+  assert.equal(recovered.duplicate, false);
+  assert.equal(stored.size, 1);
+  assert.equal(serialized.length, 2);
+  assert.equal(serialized[0], serialized[1]);
+
+  const laterRequest = { ...envelope, leadId: crypto.randomUUID() };
+  assert.equal((await receiver.accept(laterRequest)).duplicate, true);
+  assert.equal(stored.size, 1);
+});
+
+test('Apps Script authorization and idempotency errors are not retried', async () => {
+  const envelope = await createEnvelope(validateInquiry(valid()).value);
+  const url = new URL('https://script.google.com/macros/s/synthetic-id/exec');
+  for (const [error, status] of [['unauthorized', 403], ['invalid', 400], ['idempotency_conflict', 409], ['rate_limited', 429]]) {
+    let calls = 0;
+    const receiver = new AppsScriptLeadSink(url, 'synthetic-token', async () => {
+      calls++;
+      return Response.json({ error });
+    });
+    await assert.rejects(() => receiver.accept(envelope), { status });
+    assert.equal(calls, 1);
+  }
+});
+
+test('inquiry API returns a receipt after Google saves the row but loses the first response', async () => {
+  const source = { utm_source: 'google', utm_medium: 'cpc', utm_content: 'developer-availability' };
+  const body = { ...valid(), consent: 'measurement', attribution: source };
+  const url = new URL('https://script.google.com/macros/s/synthetic-id/exec');
+  let saved;
+  let attempts = 0;
+  const receiver = new AppsScriptLeadSink(url, 'synthetic-token', async (_url, init) => {
+    const envelope = JSON.parse(init.body).envelope;
+    attempts++;
+    if (!saved) {
+      saved = envelope;
+      return new Response('Synthetic receipt failure', { status: 504 });
+    }
+    assert.deepEqual(envelope, saved);
+    return Response.json({
+      accepted: true, durable: true, leadId: saved.leadId,
+      duplicate: true, dedupeKey: saved.dedupeKey,
+    });
+  });
+  const response = await handleInquiry(new Request('https://eryze.com/api/inquiries', {
+    method: 'POST', headers: { origin: 'https://eryze.com', 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  }), () => receiver);
+  assert.equal(response.status, 201);
+  const receipt = await response.json();
+  assert.equal(receipt.leadId, saved.leadId);
+  assert.equal(receipt.duplicate, false);
+  assert.deepEqual(saved.context.attribution, source);
+  assert.equal(attempts, 2);
+});

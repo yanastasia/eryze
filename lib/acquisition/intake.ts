@@ -41,10 +41,23 @@ export class AppsScriptLeadSink implements LeadSink {
   }
 
   async accept(envelope: LeadEnvelope): Promise<Acceptance> {
-    const signal = AbortSignal.timeout(8000);
+    const body = JSON.stringify({ token: this.token, envelope });
+    try {
+      return await this.readReceipt(body, envelope.dedupeKey);
+    } catch (error) {
+      if (error instanceof IntakeError && [400, 403, 409, 429].includes(error.status)) throw error;
+      // A lost Google response can follow a committed row. The exact same envelope
+      // makes Apps Script return the existing receipt without adding a row or sending again.
+      const receipt = await this.readReceipt(body, envelope.dedupeKey);
+      return receipt.leadId === envelope.leadId ? { ...receipt, duplicate: false } : receipt;
+    }
+  }
+
+  private async readReceipt(body: string, dedupeKey: string): Promise<Acceptance> {
+    const signal = AbortSignal.timeout(14000);
     const initial = await this.request(this.url, {
       method: "POST", redirect: "manual", signal, cache: "no-store",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: this.token, envelope }),
+      headers: { "Content-Type": "application/json" }, body,
     });
     let response = initial;
     if (initial.status === 302 || initial.status === 303) {
@@ -58,10 +71,12 @@ export class AppsScriptLeadSink implements LeadSink {
     const ack: unknown = await response.json();
     if (ack && typeof ack === "object") {
       const error = Reflect.get(ack, "error");
+      if (error === "unauthorized") throw new IntakeError(403, "receiver_unauthorized");
+      if (error === "invalid") throw new IntakeError(400, "receiver_rejected");
       if (error === "rate_limited") throw new IntakeError(429, error);
       if (error === "idempotency_conflict") throw new IntakeError(409, error);
     }
-    return readAcceptance(ack, envelope.dedupeKey);
+    return readAcceptance(ack, dedupeKey);
   }
 }
 
