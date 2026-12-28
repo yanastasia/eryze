@@ -115,16 +115,11 @@ function doPost(event) {
   }
 }
 
-function bookingUrl_(value) {
-  // A Google booking page only. The link contains no inquiry data.
-  const page = /^https:\/\/(?:calendar\.app\.google\/[\w-]+|calendar\.google\.com\/calendar\/(?:appointments\/schedules|u\/\d+\/appointments\/schedules)\/[\w-]+)\/?$/;
-  return typeof value === 'string' && page.test(value) ? value : '';
-}
-
-function messages_(envelope, bookingUrl) {
+function messages_(envelope) {
   const { contact, context, leadId } = envelope;
   const bg = context.locale === 'bg';
-  const offer = context.offer === 'assessment' ? 'Website assessment' : 'Project inquiry';
+  const videoReview = context.offer === 'assessment';
+  const offer = videoReview ? 'Website video review' : 'Project inquiry';
   const campaign = Object.entries(context.attribution ?? {}).map(([key, value]) => key + '=' + value).join('\n');
   const ownerBody = [
     'Receipt: ' + leadId, 'Request: ' + offer, 'Page: ' + context.pagePath,
@@ -136,14 +131,18 @@ function messages_(envelope, bookingUrl) {
   const acknowledgment = bg
     ? [
         'Здравейте,',
-        'Получихме запитването Ви. До два работни дни ще прегледаме сайта Ви, ако сте споделили адрес, или ще се запознаем с описанието на проекта.',
-        'Можете да запазите 15-минутен разговор тук:\n' + bookingUrl,
+        videoReview
+          ? 'Получихме заявката Ви. До два работни дни ще Ви изпратим кратко видео с предложения какво да промените или включите в сайта си.'
+          : 'Получихме запитването Ви. До два работни дни ще Ви отговорим по имейл.',
+        'Ако искате да добавите нещо, отговорете на този имейл.',
         'Анастасия\nEryze Studio',
       ]
     : [
         'Hello,',
-        'We received your inquiry. Within two business days, we’ll review your website if you shared a link, or read through your project brief.',
-        'You can book a 15-minute call here:\n' + bookingUrl,
+        videoReview
+          ? 'We received your request. Within two business days, we’ll email you a short video with what to change or include on your site.'
+          : 'We received your inquiry. We’ll reply by email within two business days.',
+        'If there’s anything you’d like to add, reply to this email.',
         'Anastasia\nEryze Studio',
       ];
   return [
@@ -157,7 +156,6 @@ function messages_(envelope, bookingUrl) {
 
 function deliverInquiryEmails() {
   const settings = settings_();
-  const link = bookingUrl_(settings.BOOKING_URL);
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(500)) return;
   try {
@@ -168,10 +166,10 @@ function deliverInquiryEmails() {
     let emailBudget = Math.min(10, MailApp.getRemainingDailyQuota());
     for (let index = 0; index < rows.length && emailBudget > 0; index++) {
       const [serialized, ownerState, acknowledgmentState] = rows[index];
-      if (ownerState !== 'pending' && (acknowledgmentState !== 'pending' || !link)) continue;
-      const messages = messages_(JSON.parse(serialized), link);
+      if (ownerState !== 'pending' && acknowledgmentState !== 'pending') continue;
+      const messages = messages_(JSON.parse(serialized));
       for (const [offset, state] of [ownerState, acknowledgmentState].entries()) {
-        if (state !== 'pending' || (offset === 1 && !link) || emailBudget === 0) continue;
+        if (state !== 'pending' || emailBudget === 0) continue;
         const cell = sheet.getRange(index + 2, offset + 6);
         cell.setValue('sending');
         SpreadsheetApp.flush();

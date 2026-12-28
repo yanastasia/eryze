@@ -10,8 +10,8 @@ export const businessWebsites: IcpProfile = {
       seoTitle: "Изработка на фирмен уебсайт",
       title: "Нов фирмен сайт с ясен път до запитване.",
       description: "Показваме какво предлагате и улесняваме поръчката, запитването или резервацията.",
-      cta: "Заявете анализ за сайта",
-      offerNote: "Започваме с 15-минутен разговор. След него получавате кратък план за сайта.",
+      cta: "Заявете видео преглед",
+      offerNote: "До два работни дни ще получите кратко видео по имейл с предложения за сайта Ви.",
       solutionTitle: "Първо уточняваме какво Ви е нужно.",
       solution: "Преглеждаме как клиентите Ви избират и се свързват с Вас. Получавате предложение за нужните страници, функции и приоритети.",
       modules: [
@@ -32,8 +32,8 @@ export const businessWebsites: IcpProfile = {
       seoTitle: "New websites for service businesses",
       title: "A new business website with a clear path to inquiry.",
       description: "Show what you offer and make it easy for customers to order, inquire or book.",
-      cta: "Request a website assessment",
-      offerNote: "Start with a 15-minute call. We’ll send a short outline of what the site needs.",
+      cta: "Request a video review",
+      offerNote: "We’ll email you a short video with what to change or include on your site within two business days.",
       solutionTitle: "Work out what your site needs first.",
       solution: "We review how customers choose and contact you. You get recommended pages, features and priorities.",
       modules: [

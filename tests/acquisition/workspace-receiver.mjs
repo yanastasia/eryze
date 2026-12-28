@@ -3,15 +3,17 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
+import { handleInquiry } from "/private/tmp/eryze-acquisition-tests/lib/acquisition/handler.js";
+import { AppsScriptLeadSink } from "/private/tmp/eryze-acquisition-tests/lib/acquisition/intake.js";
+
 const script = readFileSync(new URL("../../tools/inquiry-receiver/Code.gs", import.meta.url), "utf8");
 
-test("Workspace receiver records once, sends two emails, and expires unconverted records", () => {
+test("Workspace receiver records once, sends two emails, and expires unconverted records", async () => {
   const rows = [["Received at", "Lead ID"]];
   const sent = [];
-  const bookingUrl = "https://calendar.app.google/synthetic-booking";
   const settings = {
     SPREADSHEET_ID: "synthetic-sheet", INTAKE_TOKEN: "synthetic-token",
-    BOOKING_URL: bookingUrl, RETENTION_DAYS: "90",
+    RETENTION_DAYS: "90",
   };
   const sheet = {
     getLastRow: () => rows.length,
@@ -85,7 +87,9 @@ test("Workspace receiver records once, sends two emails, and expires unconverted
   assert.match(sent[0].body, /utm_content=developer-availability/);
   assert.match(sent[0].body, new RegExp(envelope.leadId));
   assert.equal(sent[1].to, envelope.contact.email);
-  assert.ok(sent[1].body.includes(bookingUrl));
+  assert.equal(sent[1].replyTo, "anastasia@eryze.com");
+  assert.match(sent[1].body, /кратко видео/);
+  assert.doesNotMatch(sent[1].body, /https?:|разговор|запазите/i);
   assert.match(sent[1].body, /До два работни дни/);
 
   rows[1][0] = new Date(Date.now() - 91 * 86400000);
@@ -95,4 +99,48 @@ test("Workspace receiver records once, sends two emails, and expires unconverted
   context.pruneUnconvertedInquiries();
   assert.equal(rows.length, 2);
   assert.equal(rows[1][7], "project");
+
+  // A tagged English inquiry follows the actual website handler and receiver adapter.
+  // Even a stale booking setting must never appear in the confirmation.
+  settings.BOOKING_URL = "https://calendar.app.google/synthetic-booking";
+  const adUrl = new URL("https://eryze.com/business-websites-plan?utm_source=google&utm_medium=cpc&utm_campaign=qa-video&utm_content=plan");
+  const attribution = Object.fromEntries(adUrl.searchParams);
+  const prospect = "video-qa@example.invalid";
+  const sink = new AppsScriptLeadSink(new URL("https://script.google.com/macros/s/synthetic/exec"), settings.INTAKE_TOKEN, async (_url, init) => {
+    assert.equal(init.method, "POST");
+    return Response.json(context.doPost({ postData: { contents: init.body } }));
+  });
+  const response = await handleInquiry(new Request(new URL("/api/inquiries", adUrl), {
+    method: "POST",
+    headers: { origin: adUrl.origin, "content-type": "application/json" },
+    body: JSON.stringify({
+      company: "Synthetic Studio", name: "Test Person", email: prospect, website: "example.invalid",
+      message: "Synthetic video review QA.", contactMethod: "email", locale: "en",
+      pagePath: adUrl.pathname, icpId: "business-websites", offer: "assessment", consent: "measurement",
+      attribution, idempotencyKey: crypto.randomUUID(), startedAt: Date.now() - 5000,
+    }),
+  }), () => sink);
+  assert.equal(response.status, 201);
+  const receipt = await response.json();
+  assert.equal(receipt.accepted, true);
+  assert.equal(rows[2][1], receipt.leadId);
+  assert.equal(rows[2][10], prospect);
+  assert.deepEqual(Array.from(rows[2].slice(15, 20)), [adUrl.pathname, ...Object.values(attribution)]);
+
+  context.deliverInquiryEmails();
+  context.deliverInquiryEmails();
+  assert.equal(sent.length, 4);
+  assert.equal(sent[2].to, "anastasia@eryze.com");
+  assert.equal(sent[2].replyTo, prospect);
+  assert.ok(sent[2].body.includes(receipt.leadId));
+  assert.ok(sent[2].body.includes(adUrl.pathname));
+  for (const [key, value] of Object.entries(attribution)) {
+    assert.ok(sent[2].body.includes(key + "=" + value));
+  }
+  assert.equal(sent[3].to, prospect);
+  assert.equal(sent[3].replyTo, "anastasia@eryze.com");
+  assert.match(sent[3].body, /short video/);
+  assert.match(sent[3].body, /two business days/);
+  assert.doesNotMatch(sent[3].body, /https?:|book|call/i);
+  assert.deepEqual(Array.from(rows[2].slice(5, 7)), ["sent", "sent"]);
 });

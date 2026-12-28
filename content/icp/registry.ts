@@ -30,8 +30,8 @@ export const profiles: readonly IcpProfile[] = [
         label: "For property developers", seoTitle: "Sales websites for residential developments",
         title: "Get inquiries about specific homes.",
         description: "A new website that shows availability and attaches the home reference to each inquiry.",
-        cta: "Request a project assessment",
-        offerNote: "Start with a 15-minute call. We’ll send a short outline of what the site needs.",
+        cta: "Request a video review",
+        offerNote: "We’ll email you a short video with what to change or include on your site within two business days.",
         solutionTitle: "What should your project site include?",
         solution: "We review your inventory, how you share prices and where inquiries go. You get a recommended structure, features and priorities.",
         modules: [
@@ -51,8 +51,8 @@ export const profiles: readonly IcpProfile[] = [
         label: "За строителни инвеститори", seoTitle: "Сайт за продажби на жилищен проект",
         title: "Запитвания за конкретни жилища.",
         description: "Нов сайт за Вашия проект с актуални наличности и номер на имота във всяко запитване.",
-        cta: "Заявете анализ на проекта",
-        offerNote: "Започваме с 15-минутен разговор. След него получавате кратък план за сайта.",
+        cta: "Заявете видео преглед",
+        offerNote: "До два работни дни ще получите кратко видео по имейл с предложения за сайта Ви.",
         solutionTitle: "Какво е нужно на сайта на проекта?",
         solution: "Преглеждаме как показвате наличностите, споделяте цени и приемате запитвания. Получавате препоръка за структура, функции и приоритети.",
         modules: [

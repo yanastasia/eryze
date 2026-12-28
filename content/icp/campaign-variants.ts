@@ -14,8 +14,8 @@ export const campaignVariants = {
   "business-websites-plan": {
     profile: "business-websites",
     hero: {
-      bg: { title: "Вижте какво Ви е нужно, преди да поръчате сайт.", description: "На кратък разговор уточняваме нужните страници и функции за Вашия бизнес." },
-      en: { title: "Know what you need before you commission a website.", description: "Use a short call to clarify the pages and features your business needs." },
+      bg: { title: "Вижте какво Ви е нужно, преди да поръчате сайт.", description: "Вижте кои страници и функции биха били полезни за Вашия бизнес." },
+      en: { title: "Know what you need before you commission a website.", description: "Find out which pages and features would serve your business." },
     },
   },
   "property-developers-availability": {

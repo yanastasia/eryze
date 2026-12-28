@@ -2,12 +2,12 @@ import type { IcpId, Locale } from "./registry";
 type SectionCopy = { pains: string; modules: string; faq: string; inquiry: string };
 export const sectionCopy: Record<IcpId, Record<Locale, SectionCopy>> = {
   "property-developers": {
-    bg: { pains: "Плановете, наличностите и запитванията често остават на различни места.", modules: "Какво може да включва сайтът", faq: "Въпроси за сайта", inquiry: "Заявете анализ на проекта." },
-    en: { pains: "Floor plans, availability and inquiries often live in separate places.", modules: "What the site can include", faq: "Questions about the site", inquiry: "Request a project assessment." },
+    bg: { pains: "Плановете, наличностите и запитванията често остават на различни места.", modules: "Какво може да включва сайтът", faq: "Въпроси за сайта", inquiry: "Заявете видео преглед." },
+    en: { pains: "Floor plans, availability and inquiries often live in separate places.", modules: "What the site can include", faq: "Questions about the site", inquiry: "Request a video review." },
   },
   "business-websites": {
-    bg: { pains: "Какво трябва да може да направи клиентът на сайта?", modules: "Какво може да включва сайтът", faq: "Въпроси за изработката", inquiry: "Заявете анализ за сайта." },
-    en: { pains: "What should a customer be able to do?", modules: "What the site can include", faq: "Questions about the build", inquiry: "Request a website assessment." },
+    bg: { pains: "Какво трябва да може да направи клиентът на сайта?", modules: "Какво може да включва сайтът", faq: "Въпроси за изработката", inquiry: "Заявете видео преглед." },
+    en: { pains: "What should a customer be able to do?", modules: "What the site can include", faq: "Questions about the build", inquiry: "Request a video review." },
   },
   "real-estate": {
     bg: { pains: "Обявата е обновена. Информацията в CRM и порталите също ли е актуална?", modules: "Управление на обяви и разпределяне на запитвания към брокери.", faq: "Импорт на обяви, права на брокерите и връзка с CRM.", inquiry: "Как управлявате обявите и запитванията в агенцията си?" },
