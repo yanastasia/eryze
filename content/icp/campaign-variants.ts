@@ -7,14 +7,14 @@ export const campaignVariants = {
   "business-websites-quote": {
     profile: "business-websites",
     hero: {
-      bg: { title: "Получавайте запитвания с нужните подробности.", description: "Нов сайт, който показва услугите Ви и задава важните въпроси още при първия контакт." },
+      bg: { title: "Получавайте по-пълни запитвания.", description: "Показваме услугите ви и добавяме кратка форма, която събира нужните подробности." },
       en: { title: "Get inquiries with the details you need.", description: "A new site that shows your services and asks the right questions at first contact." },
     },
   },
   "business-websites-plan": {
     profile: "business-websites",
     hero: {
-      bg: { title: "Вижте какво Ви е нужно, преди да поръчате сайт.", description: "Вижте кои страници и функции биха били полезни за Вашия бизнес." },
+      bg: { title: "Вижте какво ви трябва, преди да поръчате сайт.", description: "Ще ви предложим кои страници да включите и какво да може да прави сайтът." },
       en: { title: "Know what you need before you commission a website.", description: "Find out which pages and features would serve your business." },
     },
   },
