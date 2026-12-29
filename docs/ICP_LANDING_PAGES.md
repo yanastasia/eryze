@@ -20,7 +20,7 @@ The receiver must authenticate the token, validate the version-1 envelope, atomi
 
 The route bounds streamed requests, validates same-origin JSON, normalizes and validates fields, checks a honeypot/minimum fill interval, and provides a bounded process-local burst guard. **The guard is not distributed**; the approved receiver must additionally enforce atomic durable quotas and bot controls before live intake. Cloudflare owns the trusted `cf-connecting-ip` header in deployed operation. Contact values are confined to the private receiver envelope, never event payloads or application logs.
 
-The receiver is responsible for durable storage, access controls, retention/deletion, delivery reconciliation and operational notification. Document the chosen retrieval procedure before release: owner signs into approved receiver, reviews `new` inquiries by timestamp/lead ID, reconciles duplicate keys, then records reviewed/qualified/unqualified, booked/attended, proposal and won/lost outcomes. The Google Workspace receiver queues the owner notification and a transactional confirmation with a booking link. A live receiver and mail delivery still need a test on the published site.
+The receiver is responsible for durable storage, access controls, retention/deletion, delivery reconciliation and operational notification. Document the chosen retrieval procedure before release: owner signs into approved receiver, reviews `new` inquiries by timestamp/lead ID, reconciles duplicate keys, then records reviewed/qualified/unqualified, booked/attended, proposal and won/lost outcomes. The Google Workspace receiver queues the owner notification and a transactional confirmation describing the next step by email. A live receiver and mail delivery still need a test on the published site.
 
 ## Booking, phone and measurement
 
@@ -45,3 +45,9 @@ Both Next and vinext production builds passed with Node 24 after copy changes. A
 ### Pautalia aggregate proof
 
 Owner approved the concise public summary on 2026-12-21: over 15,000 views, 5% conversion and tens of inquiries. Owner confirmed a six-month reporting period; public copy intentionally omits the period and dashboard details. `content/proof/pautalia.ts` is the shared source for all placements. No sales, uplift or causal attribution claims are made. Private screenshots and campaign breakdowns are not included.
+
+## Client feedback
+
+The founder confirmed the selected anonymous quotes and website attribution for three clients. The business website page and its variants show the publishing client’s two quotes. The property developer page and its variants show the residential development client’s two quotes. The Acting Europe Studio case study shows the festival client’s two quotes. The Bulgarian campaign pages use the approved English text, marked as English for assistive technology.
+
+After the founder publishes the release branch, check both language versions of the two campaign pages, their variants, and `/studio/acting-europe` on the live domain. Check for two quotes under one anonymous attribution wherever the section appears.

@@ -1,3 +1,5 @@
+import { ClientFeedback } from "@/components/site/client-feedback";
+import { clientFeedback } from "@/content/client-feedback";
 import { PautaliaResults } from "@/components/site/pautalia-results";
 import { BuiltBlock } from "@/components/site/built-block";
 import { CaseStudySection } from "@/components/site/case-study-section";
@@ -134,6 +136,12 @@ export function ProjectDetailPage({
       <SectionWrapper eyebrow="Outcome" title="Current outcome">
         <CaseStudySection items={project.outcome} title="Outcome" tone="highlight" />
       </SectionWrapper>
+
+      {project.slug === "acting-europe" ? (
+        <SectionWrapper title="Client feedback">
+          <ClientFeedback {...clientFeedback.festival} />
+        </SectionWrapper>
+      ) : null}
 
       <SectionWrapper eyebrow="Learnings" title="What the work clarified">
         <CaseStudySection items={project.learnings} title="Learnings" />
