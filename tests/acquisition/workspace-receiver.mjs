@@ -91,6 +91,14 @@ test("Workspace receiver records once, sends two emails, and expires unconverted
   assert.match(sent[1].body, /кратко видео/);
   assert.doesNotMatch(sent[1].body, /https?:|разговор|запазите/i);
   assert.match(sent[1].body, /До два работни дни/);
+  assert.equal(sent[0].htmlBody, undefined);
+  assert.match(sent[1].htmlBody, /<html lang="bg">/);
+  assert.match(sent[1].htmlBody, /Какво следва/);
+  assert.match(sent[1].htmlBody, /кратко видео/);
+  assert.ok(sent[1].htmlBody.includes(envelope.leadId));
+  assert.ok(sent[1].body.includes(envelope.leadId));
+  assert.ok(!sent[1].htmlBody.includes(envelope.contact.email));
+  assert.doesNotMatch(sent[1].htmlBody, /https?:|utm_|<img|<script/i);
 
   rows[1][0] = new Date(Date.now() - 91 * 86400000);
   const converted = [...rows[1]];
@@ -141,6 +149,11 @@ test("Workspace receiver records once, sends two emails, and expires unconverted
   assert.equal(sent[3].replyTo, "anastasia@eryze.com");
   assert.match(sent[3].body, /short video/);
   assert.match(sent[3].body, /two business days/);
+  assert.match(sent[3].htmlBody, /<html lang="en">/);
+  assert.match(sent[3].htmlBody, /What happens next/);
+  assert.match(sent[3].htmlBody, /two business days/);
+  assert.ok(sent[3].htmlBody.includes(receipt.leadId));
+  assert.doesNotMatch(sent[3].htmlBody, /https?:|utm_|<img|<script/i);
   assert.doesNotMatch(sent[3].body, /https?:|book|call/i);
   assert.deepEqual(Array.from(rows[2].slice(5, 7)), ["sent", "sent"]);
 });

@@ -128,30 +128,75 @@ function messages_(envelope) {
     'Website: ' + (contact.website || '—'), 'Message:\n' + contact.message,
     ...(contact.phone ? ['Callback: ' + contact.phone + (contact.contactTime ? ' · ' + contact.contactTime : '')] : []),
   ].join('\n\n');
-  const acknowledgment = bg
-    ? [
-        'Здравейте,',
-        videoReview
-          ? 'Получихме заявката Ви. До два работни дни ще Ви изпратим кратко видео с предложения какво да промените или включите в сайта си.'
-          : 'Получихме запитването Ви. До два работни дни ще Ви отговорим по имейл.',
-        'Ако искате да добавите нещо, отговорете на този имейл.',
-        'Анастасия\nEryze Studio',
-      ]
-    : [
-        'Hello,',
-        videoReview
-          ? 'We received your request. Within two business days, we’ll email you a short video with what to change or include on your site.'
-          : 'We received your inquiry. We’ll reply by email within two business days.',
-        'If there’s anything you’d like to add, reply to this email.',
-        'Anastasia\nEryze Studio',
-      ];
+  const acknowledgment = bg ? {
+    subject: videoReview ? 'Получихме заявката Ви за видео преглед · Eryze Studio' : 'Получихме запитването Ви · Eryze Studio',
+    heading: videoReview ? 'Заявката Ви е получена' : 'Благодарим за запитването',
+    greeting: 'Здравейте,',
+    nextLabel: 'Какво следва',
+    nextStep: videoReview
+      ? 'До два работни дни ще Ви изпратим кратко видео с конкретни предложения за сайта Ви.'
+      : 'Ще прегледаме запитването Ви и ще Ви отговорим по имейл до два работни дни.',
+    reply: 'Ако искате да добавите нещо, отговорете директно на този имейл.',
+    signature: 'Анастасия Якимовска',
+    reference: 'Номер на запитването',
+  } : {
+    subject: videoReview ? 'Your video review request · Eryze Studio' : 'We received your inquiry · Eryze Studio',
+    heading: videoReview ? 'We received your request' : 'Thank you for your inquiry',
+    greeting: 'Hello,',
+    nextLabel: 'What happens next',
+    nextStep: videoReview
+      ? 'Within two business days, we’ll email you a short video with specific suggestions for your website.'
+      : 'We’ll review your inquiry and reply by email within two business days.',
+    reply: 'If you’d like to add anything, reply directly to this email.',
+    signature: 'Anastasia Yakimovska',
+    reference: 'Inquiry reference',
+  };
   return [
     { to: OWNER_EMAIL, replyTo: contact.email, subject: 'Website inquiry ' + leadId, body: ownerBody },
     {
-      to: contact.email, replyTo: OWNER_EMAIL, subject: bg ? 'Получихме запитването Ви · Eryze' : 'We received your inquiry · Eryze',
-      body: acknowledgment.join('\n\n'),
+      to: contact.email,
+      replyTo: OWNER_EMAIL,
+      subject: acknowledgment.subject,
+      body: [
+        acknowledgment.heading, acknowledgment.greeting, acknowledgment.nextStep, acknowledgment.reply,
+        acknowledgment.signature + '\nEryze Studio', acknowledgment.reference + ': ' + leadId,
+      ].join('\n\n'),
+      htmlBody: acknowledgmentHtml_(acknowledgment, bg ? 'bg' : 'en', leadId),
     },
   ];
+}
+
+function acknowledgmentHtml_(copy, language, leadId) {
+  // Text nodes only. No contact fields, remote assets or tracking pixels.
+  const escape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return `<!doctype html>
+<html lang="${language}">
+<body style="margin:0;background:#f5f3f9;color:#242032;font-family:Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f3f9;">
+    <tr><td align="center" style="padding:28px 14px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"
+          style="max-width:560px;background:#ffffff;border:1px solid #e4deee;border-radius:14px;">
+        <tr><td style="padding:28px 28px 26px;border-top:4px solid #6a35d6;">
+          <p style="margin:0 0 24px;color:#5730a6;font-size:14px;font-weight:bold;">Eryze Studio</p>
+          <h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;">${escape(copy.heading)}</h1>
+          <p style="margin:0 0 14px;font-size:16px;line-height:1.55;">${escape(copy.greeting)}</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f0fe;border-radius:8px;">
+            <tr><td style="padding:16px 18px;">
+              <p style="margin:0 0 5px;font-weight:bold;font-size:15px;">${escape(copy.nextLabel)}</p>
+              <p style="margin:0;font-size:16px;line-height:1.55;">${escape(copy.nextStep)}</p>
+            </td></tr>
+          </table>
+          <p style="margin:18px 0 24px;font-size:16px;line-height:1.55;">${escape(copy.reply)}</p>
+          <p style="margin:0;font-size:15px;line-height:1.5;"><strong>${escape(copy.signature)}</strong><br>Eryze Studio</p>
+          <p style="margin:24px 0 0;padding-top:14px;border-top:1px solid #e4deee;color:#5e586e;font-size:12px;line-height:1.5;overflow-wrap:anywhere;">
+            ${escape(copy.reference)}<br>${escape(leadId)}
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
 }
 
 function deliverInquiryEmails() {

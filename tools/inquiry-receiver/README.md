@@ -1,6 +1,6 @@
 # Google Workspace inquiry receiver
 
-The receiver records the inquiry in a private sheet before returning a receipt. A scheduled trigger then sends two emails. The owner copy includes the receipt ID, inquiry and consented campaign fields. The submitter copy confirms receipt, sets the next step by email. Video review requests receive a short video within two business days.
+The receiver records the inquiry in a private sheet before returning a receipt. A scheduled trigger then sends two emails. The owner copy includes the receipt ID, inquiry and consented campaign fields. The submitter receives a bilingual-template confirmation matching the inquiry language, with the next step and the receipt number. Video review confirmations promise a short video within two business days. MailApp sends a plain-text fallback with the branded HTML. The owner notification remains plain text.
 
 ## Owner setup
 
