@@ -7,5 +7,9 @@ export function CampaignLink({ href, children, className, placement = "body", ta
   href: string; children: React.ReactNode; className?: string; placement?: string; target?: AcquisitionEvent["target"];
 }) {
   const { attribution, track } = useAcquisition();
-  return <Link className={className} href={withAttribution(href, attribution)} onClick={() => track("cta_click", { placement, target })}>{children}</Link>;
+  const onClick = () => track("cta_click", { placement, target });
+  if (href.startsWith("#")) {
+    return <a className={className} href={href} onClick={onClick}>{children}</a>;
+  }
+  return <Link className={className} href={withAttribution(href, attribution)} onClick={onClick}>{children}</Link>;
 }

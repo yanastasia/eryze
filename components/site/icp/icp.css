@@ -82,9 +82,14 @@ html[lang="bg"] .icp-page .icp-section h2 { font-size: clamp(1.8rem, 2.65vw, 2.8
 .icp-faq details[open] summary span { transform: rotate(45deg); }
 .icp-faq details p { padding: 0 2rem 1.5rem 0; color: var(--muted-foreground); line-height: 1.85; }
 .icp-inquiry { display: grid; grid-template-columns: .85fr 1.15fr; gap: 6rem; }
+.icp-lead-form { scroll-margin-top: 7rem; }
 .icp-form-fields { display: grid; gap: 1.4rem; min-width: 0; }
-.icp-form-progress { color: var(--muted-foreground); font-size: .85rem; }
-.icp-form-question { display: grid; gap: .5rem; min-width: 0; }
+.icp-form-question { display: grid; gap: .8rem; min-width: 0; animation: icp-question-enter 180ms ease-out; }
+.icp-lead-form .icp-form-question > label { font-size: clamp(1.2rem, 2.3vw, 1.65rem); font-weight: 500; line-height: 1.35; }
+@keyframes icp-question-enter {
+  from { opacity: .55; transform: translateY(.35rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .icp-form-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
 .icp-form-navigation .icp-text-link { min-height: 2.75rem; }
 .icp-lead-form label { display: grid; gap: .5rem; align-content: start; font-size: .85rem; line-height: 1.65; }
@@ -120,7 +125,7 @@ html[lang="bg"] .icp-page .icp-section h2 { font-size: clamp(1.8rem, 2.65vw, 2.8
 .icp-privacy p { line-height: 1.9; margin: 1rem 0; color: var(--muted-foreground); }
 @media (max-width: 1100px) {
   .icp-hero { gap: 2.5rem; }
-  .icp-pains, .icp-faq, .icp-inquiry { gap: 3rem; }
+  .icp-pains, .icp-faq, .icp-inquiry { gap: 1.5rem; }
   .icp-two-column { gap: 3rem; }
   .icp-modules { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .icp-process { gap: 1.5rem; }
@@ -133,7 +138,7 @@ html[lang="bg"] .icp-page .icp-section h2 { font-size: clamp(1.8rem, 2.65vw, 2.8
   .icp-concept { min-height: 0; }
   .icp-pains, .icp-faq, .icp-inquiry, .icp-proof, .icp-two-column { grid-template-columns: 1fr; gap: 2.5rem; }
   .icp-process { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; }
-  .icp-inquiry { gap: 3rem; }
+  .icp-inquiry { gap: 1.5rem; }
   .icp-sector-link { grid-template-columns: 1.5rem 1fr 1.5rem; gap: 1rem; }
   .icp-sector-link p { grid-column: 2; }
   .icp-sector-link > span:last-child { grid-column: 3; grid-row: 1; }

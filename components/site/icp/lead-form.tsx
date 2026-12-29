@@ -36,8 +36,8 @@ const reviewQuestions = [...baseQuestions, "message"] as const;
 const inquiryQuestions = [...baseQuestions, "offer", "message", "contactMethod"] as const;
 const callbackQuestions = [...inquiryQuestions, "phone", "contactTime"] as const;
 const navigationCopy = {
-  en: { next: "Next", back: "Back", skip: "Skip", progress: (step: number, total: number) => `Question ${step} of ${total}` },
-  bg: { next: "Напред", back: "Назад", skip: "Пропуснете", progress: (step: number, total: number) => `Въпрос ${step} от ${total}` },
+  en: { next: "Next", back: "Back", skip: "Skip" },
+  bg: { next: "Напред", back: "Назад", skip: "Пропуснете" },
 };
 
 export function LeadForm({ locale, icpId, pagePath, offer = "inquiry", intakeReady = false }: {
@@ -208,11 +208,10 @@ export function LeadForm({ locale, icpId, pagePath, offer = "inquiry", intakeRea
     }
   }
 
-  return <form className="icp-lead-form" onSubmit={submit} onFocus={firstInteraction}>
+  return <form id="inquiry" tabIndex={-1} className="icp-lead-form" onSubmit={submit} onFocus={firstInteraction}>
     {!receipt ? <>
       {!intakeReady ? <p className="icp-delivery-notice">{l.unconfigured}</p> : null}
       <fieldset disabled={pending} className="icp-form-fields">
-        <p className="icp-form-progress" aria-live="polite">{navigation.progress(step + 1, questions.length)}</p>
         <div className="icp-form-question" ref={questionRef} key={question}>
           <label htmlFor={inputId}>{questionLabel}</label>
           {answerControl()}
@@ -220,7 +219,7 @@ export function LeadForm({ locale, icpId, pagePath, offer = "inquiry", intakeRea
         </div>
         <label className="icp-honeypot" aria-hidden="true">{l.fax}<input name="fax" autoComplete="off" tabIndex={-1} /></label>
         <div className="icp-form-navigation">
-          {step > 0 && <button type="button" className="icp-text-link" onClick={() => goToStep(step - 1)}>{navigation.back}</button>}
+          {step > 0 && <button type="button" className="icp-text-link" onClick={() => goToStep(step - 1)}><span className="icp-link-label">{navigation.back}</span></button>}
           <button className="icp-button" type="submit">
             {pending ? l.sending : lastQuestion ? (videoReview ? reviewLabel : l.submit) : nextLabel}<ArrowIcon />
           </button>
