@@ -59,7 +59,7 @@ export function getOrganizationStructuredData(): StructuredData {
       contactType: "business inquiries",
       email: siteConfig.email,
       url: absoluteUrl("/contact"),
-      availableLanguage: ["en"],
+      availableLanguage: ["en", "bg"],
       areaServed: "Worldwide",
     },
   };
@@ -102,7 +102,7 @@ export function getWebsiteStructuredData(): StructuredData {
     about: {
       "@id": personId,
     },
-    inLanguage: "en",
+    inLanguage: ["en", "bg"],
   };
 }
 

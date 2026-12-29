@@ -22,7 +22,7 @@ export function SiteFooter({ locale = "en" }: { locale?: "en" | "bg" }) {
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-accent">{bg ? "Навигация" : "Navigate"}</p>
               <ul className="mt-3 space-y-2 text-sm text-[#c7bfd1]">
-                {(bg ? [{href:"/bg",label:"Начало"},{href:"/bg/property-developers",label:"Имотни проекти"},{href:"/bg/real-estate",label:"Имотни агенции"},{href:"/bg/automation",label:"Автоматизация"},{href:"/bg/contact",label:"Контакт"}] : [...siteConfig.navItems, {href:"/property-developers",label:"Property developers"},{href:"/real-estate",label:"Real estate agencies"},{href:"/automation",label:"Automation"}]).map((item) => (
+                {(bg ? [{href:"/bg",label:"Начало"},{href:"/bg/business-websites",label:"Бизнес сайтове"},{href:"/bg/property-developers",label:"Имотни проекти"},{href:"/bg/real-estate",label:"Имотни агенции"},{href:"/bg/automation",label:"Автоматизация"},{href:"/bg/contact",label:"Контакт"}] : [...siteConfig.navItems, {href:"/business-websites",label:"Business websites"},{href:"/property-developers",label:"Property developers"},{href:"/real-estate",label:"Real estate agencies"},{href:"/automation",label:"Automation"}]).map((item) => (
                   <li key={item.href}>
                     <Link className="transition-colors hover:text-white" href={item.href}>
                       {item.label}

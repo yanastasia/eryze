@@ -27,7 +27,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const portfolioCaseStudyRoutes = caseStudies.map((study) => `/portfolio/case-studies/${study.slug}`);
   const portfolioLabRoutes = labs.map((lab) => `/portfolio/labs/${lab.slug}`);
 
-  const now = new Date();
   const priorityMap = new Map<string, number>([
     ["/", 1],
     ["/studio", 0.94],
@@ -52,7 +51,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...portfolioLabRoutes,
   ].map((path) => ({
     url: `${siteConfig.baseUrl}${path}`,
-    lastModified: now,
     changeFrequency:
       path.startsWith("/studio/") ||
       path.startsWith("/labs/") ||
